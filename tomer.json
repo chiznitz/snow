@@ -1,42 +1,48 @@
 {
-  "generated_at": "2026-12-02T15:21:16+00:00",
+  "generated_at": "2026-12-03T17:22:00+00:00",
   "video": {
-    "id": "TOe3UXZCUTE",
-    "title": "Mountain Weather Update 12/2, Meteorologist Chris Tomer",
-    "url": "https://www.youtube.com/watch?v=TOe3UXZCUTE",
-    "published": "2026-12-02T15:02:07+00:00",
-    "thumbnail": "https://i.ytimg.com/vi/TOe3UXZCUTE/hqdefault.jpg"
+    "id": "AqiQrI2g3jE",
+    "title": "Mountain Weather Update 12/3, Meteorologist Chris Tomer",
+    "url": "https://www.youtube.com/watch?v=AqiQrI2g3jE",
+    "published": "2026-12-03T16:30:49+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/AqiQrI2g3jE/hqdefault.jpg"
   },
-  "description": "Southern track storm system through 12/3.  Next storm system 12/3-12/6 for the Central/Southern Rockies and heavy snow for the Wasatch and Colorado.  Flow then shifts to favor the PNW/BC 12/7-12/10.",
+  "description": "Colorado storm system continues 12/3 with 2nd bigger, colder storm system 12/5-12/6.  Wasatch gets nailed 12/4-12/5 with 1-2 feet+.  Then PNW/BC gets heavy snow 12/7-12/9.",
   "transcript": {
     "status": "unavailable",
     "source": null,
     "chars": 0,
     "errors": [
-      "youtube-transcript-api: RequestBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=TOe3UXZCUTE! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
-      "yt-dlp: RuntimeError: ERROR: [youtube] TOe3UXZCUTE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp for how to manually pass cookies. Also see https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies for tips on effectively exporting YouTu"
+      "youtube-transcript-api: RequestBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=AqiQrI2g3jE! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
+      "yt-dlp: RuntimeError: ERROR: [youtube] AqiQrI2g3jE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp for how to manually pass cookies. Also see https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies for tips on effectively exporting YouTu"
     ]
   },
   "summary": {
     "method": "extractive",
-    "headline": "Southern track storm system through 12/3.",
+    "headline": "Colorado storm system continues 12/3 with 2nd bigger, colder storm system 12/5-12/6.",
     "storms": [
       {
         "when": "Dec 3",
         "start": "2026-12-03",
         "end": "2026-12-03",
-        "text": "Southern track storm system through 12/3.",
+        "text": "Colorado storm system continues 12/3 with 2nd bigger, colder storm system 12/5-12/6.",
         "states": []
       },
       {
-        "when": "Dec 3–6",
-        "start": "2026-12-03",
-        "end": "2026-12-06",
-        "text": "Next storm system 12/3-12/6 for the Central/Southern Rockies and heavy snow for the Wasatch and Colorado.",
+        "when": "Dec 7–9",
+        "start": "2026-12-07",
+        "end": "2026-12-09",
+        "text": "Then PNW/BC gets heavy snow 12/7-12/9.",
         "states": []
       }
     ],
-    "amounts": [],
+    "amounts": [
+      {
+        "region": "Utah",
+        "amount": "2 ft",
+        "quote": "colorado storm system continues 12/3 with 2nd bigger, colder storm system 12/5-12/6. wasatch gets nailed 12/4-12/5 with 1-2 feet+. then pnw/bc gets heavy snow 12/7-12/9."
+      }
+    ],
     "snow_levels": [],
     "confidence": null,
     "confidence_extra": [],
