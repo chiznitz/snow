@@ -1,41 +1,31 @@
 {
-  "generated_at": "2026-12-07T15:17:52+00:00",
+  "generated_at": "2026-12-07T16:19:12+00:00",
   "video": {
-    "id": "2nG41W_t7-Q",
-    "title": "Mountain Weather Update 12/5, Meteorologist Chris Tomer",
-    "url": "https://www.youtube.com/watch?v=2nG41W_t7-Q",
-    "published": "2026-12-05T16:36:49+00:00",
-    "thumbnail": "https://i.ytimg.com/vi/2nG41W_t7-Q/hqdefault.jpg"
+    "id": "eTgcwijxsfw",
+    "title": "Mountain Weather Update 12/7, Meteorologist Chris Tomer",
+    "url": "https://www.youtube.com/watch?v=eTgcwijxsfw",
+    "published": "2026-12-07T15:47:43+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/eTgcwijxsfw/hqdefault.jpg"
   },
-  "description": "Powder Day!  Storm system continues in UT today then moves into CO through 12/6.  Then the storm track shifts to favor PNW/BC/Northern Tier 12/7-12/14 with big totals.",
+  "description": "New storm track favoring PNW/BC/Northern Tier 12/7-12/14, but at times it will break south on a NW Flow and deliver snow accumulation to the Tetons, Wasatch, and Central & Northern Mountains of Colorado.",
   "transcript": {
     "status": "unavailable",
     "source": null,
     "chars": 0,
     "errors": [
-      "youtube-transcript-api: IpBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=2nG41W_t7-Q! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
-      "yt-dlp: RuntimeError: ERROR: [youtube] 2nG41W_t7-Q: This content isn’t available."
+      "youtube-transcript-api: RequestBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=eTgcwijxsfw! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
+      "yt-dlp: RuntimeError: ERROR: [youtube] eTgcwijxsfw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp for how to manually pass cookies. Also see https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies for tips on effectively exporting YouTu"
     ]
   },
   "summary": {
     "method": "extractive",
-    "headline": "Powder Day!",
+    "headline": "New storm track favoring PNW/BC/Northern Tier 12/7-12/14, but at times it will break south on a NW Flow and deliver snow accumulation to the Tetons, Wasatch, and Central & Northern Mountains of Colorado.",
     "storms": [
-      {
-        "when": "Dec 6",
-        "start": "2026-12-06",
-        "end": "2026-12-06",
-        "text": "Storm system continues in UT today then moves into CO through 12/6.",
-        "states": [
-          "Utah",
-          "Colorado"
-        ]
-      },
       {
         "when": "Dec 7–14",
         "start": "2026-12-07",
         "end": "2026-12-14",
-        "text": "Then the storm track shifts to favor PNW/BC/Northern Tier 12/7-12/14 with big totals.",
+        "text": "New storm track favoring PNW/BC/Northern Tier 12/7-12/14, but at times it will break south on a NW Flow and deliver snow accumulation to the Tetons, Wasatch, and Central & Northern Mountains of Colorado.",
         "states": []
       }
     ],
