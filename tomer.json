@@ -1,31 +1,31 @@
 {
-  "generated_at": "2026-12-08T13:17:50+00:00",
+  "generated_at": "2026-12-08T16:19:55+00:00",
   "video": {
-    "id": "eTgcwijxsfw",
-    "title": "Mountain Weather Update 12/7, Meteorologist Chris Tomer",
-    "url": "https://www.youtube.com/watch?v=eTgcwijxsfw",
-    "published": "2026-12-07T15:47:43+00:00",
-    "thumbnail": "https://i.ytimg.com/vi/eTgcwijxsfw/hqdefault.jpg"
+    "id": "YSNUSWRqqHE",
+    "title": "Mountain Weather Update 12/8, Meteorologist Chris Tomer",
+    "url": "https://www.youtube.com/watch?v=YSNUSWRqqHE",
+    "published": "2026-12-08T15:35:51+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/YSNUSWRqqHE/hqdefault.jpg"
   },
-  "description": "New storm track favoring PNW/BC/Northern Tier 12/7-12/14, but at times it will break south on a NW Flow and deliver snow accumulation to the Tetons, Wasatch, and Central & Northern Mountains of Colorado.",
+  "description": "Stormtrack favors PNW/BC/Northern Tier but will break south at times with a PNW Flow into the Tetons, Wasatch and Central & Northern Mountains of Colorado with snow accumulation through 12/18.",
   "transcript": {
     "status": "unavailable",
     "source": null,
     "chars": 0,
     "errors": [
-      "youtube-transcript-api: RequestBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=eTgcwijxsfw! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
-      "yt-dlp: RuntimeError: ERROR: [youtube] eTgcwijxsfw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp for how to manually pass cookies. Also see https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies for tips on effectively exporting YouTu"
+      "youtube-transcript-api: RequestBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=YSNUSWRqqHE! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
+      "yt-dlp: RuntimeError: ERROR: [youtube] YSNUSWRqqHE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp for how to manually pass cookies. Also see https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies for tips on effectively exporting YouTu"
     ]
   },
   "summary": {
     "method": "extractive",
-    "headline": "New storm track favoring PNW/BC/Northern Tier 12/7-12/14, but at times it will break south on a NW Flow and deliver snow accumulation to the Tetons, Wasatch, and Central & Northern Mountains of Colorado.",
+    "headline": "Stormtrack favors PNW/BC/Northern Tier but will break south at times with a PNW Flow into the Tetons, Wasatch and Central & Northern Mountains of Colorado with snow accumulation through 12/18.",
     "storms": [
       {
-        "when": "Dec 7–14",
-        "start": "2026-12-07",
-        "end": "2026-12-14",
-        "text": "New storm track favoring PNW/BC/Northern Tier 12/7-12/14, but at times it will break south on a NW Flow and deliver snow accumulation to the Tetons, Wasatch, and Central & Northern Mountains of Colorado.",
+        "when": "Dec 18",
+        "start": "2026-12-18",
+        "end": "2026-12-18",
+        "text": "Stormtrack favors PNW/BC/Northern Tier but will break south at times with a PNW Flow into the Tetons, Wasatch and Central & Northern Mountains of Colorado with snow accumulation through 12/18.",
         "states": []
       }
     ],
