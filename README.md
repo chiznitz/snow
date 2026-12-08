@@ -86,10 +86,12 @@ Sites are defined in the `REGIONS` / `LOCATIONS` arrays in `index.html`. Each lo
 | San Juans | Spud Mountain | 780:CO:SNTL |
 | San Juans | Molas Pass | 632:CO:SNTL (Molas Lake) |
 | San Juans | Red Mountain Pass | 713:CO:SNTL |
+| San Juans | Lizard Head Pass | 586:CO:SNTL |
 | San Juans | Stump Lakes | 797:CO:SNTL |
 | San Juans | Purgatory | forecast only |
 | San Juans | Wolf Creek | forecast only |
 | San Juans | Wolf Creek Summit | 874:CO:SNTL |
+| San Juans | Rat Creek | 1324:CO:SNTL |
 | Crested Butte & Gunnison | Butte | 380:CO:SNTL |
 | Crested Butte & Gunnison | Schofield Pass | 737:CO:SNTL |
 | Crested Butte & Gunnison | Park Cone | 680:CO:SNTL |
