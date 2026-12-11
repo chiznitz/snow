@@ -1,26 +1,41 @@
 {
-  "generated_at": "2026-12-10T15:19:41+00:00",
+  "generated_at": "2026-12-11T16:22:35+00:00",
   "video": {
-    "id": "fe0zr8IxWho",
-    "title": "Mountain Weather Update 12/10, Meteorologist Chris Tomer",
-    "url": "https://www.youtube.com/watch?v=fe0zr8IxWho",
-    "published": "2026-12-10T15:03:33+00:00",
-    "thumbnail": "https://i.ytimg.com/vi/fe0zr8IxWho/hqdefault.jpg"
+    "id": "retFyy86KDw",
+    "title": "Mountain Weather Update 12/11, Meteorologist Chris Tomer",
+    "url": "https://www.youtube.com/watch?v=retFyy86KDw",
+    "published": "2026-12-11T15:33:41+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/retFyy86KDw/hqdefault.jpg"
   },
-  "description": "NW Flow reloading with next wave 12/11-12/12 for Tetons, Wasatch, and Central & Northern Mountains of Colorado.  Primary storm track continues to hit PNW/BC/Northern Tier.",
+  "description": "NW Flow delivers two distinct waves of snow accumulation 12/11-12/15 to Wasatch, Tetons, and Central & Northern Mountains of Colorado.  Plus, strong wind gusts and sub-zero temps this weekend.  Interesting setup for SLC and Wasatch 12/11-12/12 with GSL lake-effect snow contribution and wide range of snow totals.",
   "transcript": {
     "status": "unavailable",
     "source": null,
     "chars": 0,
     "errors": [
-      "youtube-transcript-api: RequestBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=fe0zr8IxWho! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
-      "yt-dlp: RuntimeError: ERROR: [youtube] fe0zr8IxWho: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp for how to manually pass cookies. Also see https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies for tips on effectively exporting YouTu"
+      "youtube-transcript-api: RequestBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=retFyy86KDw! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
+      "yt-dlp: RuntimeError: ERROR: [youtube] retFyy86KDw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp for how to manually pass cookies. Also see https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies for tips on effectively exporting YouTu"
     ]
   },
   "summary": {
     "method": "extractive",
-    "headline": "NW Flow reloading with next wave 12/11-12/12 for Tetons, Wasatch, and Central & Northern Mountains of Colorado.",
-    "storms": [],
+    "headline": "NW Flow delivers two distinct waves of snow accumulation 12/11-12/15 to Wasatch, Tetons, and Central & Northern Mountains of Colorado.",
+    "storms": [
+      {
+        "when": "Dec 11–15",
+        "start": "2026-12-11",
+        "end": "2026-12-15",
+        "text": "NW Flow delivers two distinct waves of snow accumulation 12/11-12/15 to Wasatch, Tetons, and Central & Northern Mountains of Colorado.",
+        "states": []
+      },
+      {
+        "when": "Dec 11–12",
+        "start": "2026-12-11",
+        "end": "2026-12-12",
+        "text": "Interesting setup for SLC and Wasatch 12/11-12/12 with GSL lake-effect snow contribution and wide range of snow totals.",
+        "states": []
+      }
+    ],
     "amounts": [],
     "snow_levels": [],
     "confidence": null,
