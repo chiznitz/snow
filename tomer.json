@@ -1,31 +1,31 @@
 {
-  "generated_at": "2026-12-13T15:18:40+00:00",
+  "generated_at": "2026-12-13T17:18:05+00:00",
   "video": {
-    "id": "y0KJw9uZfdk",
-    "title": "Mountain Weather Update 12/12, Meteorologist Chris Tomer",
-    "url": "https://www.youtube.com/watch?v=y0KJw9uZfdk",
-    "published": "2026-12-12T15:20:23+00:00",
-    "thumbnail": "https://i.ytimg.com/vi/y0KJw9uZfdk/hqdefault.jpg"
+    "id": "FALE_x6yQ4o",
+    "title": "Mountain Weather Update 12/13, Meteorologist Chris Tomer",
+    "url": "https://www.youtube.com/watch?v=FALE_x6yQ4o",
+    "published": "2026-12-13T17:14:17+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/FALE_x6yQ4o/hqdefault.jpg"
   },
-  "description": "NW Flow hangs on with additional waves of snow accumulation through 12/15 for Tetons, Wasatch, and Central & Northern Mountains of Colorado.  Very cold tonight into Sunday, well below zero.  Primary storm track continues to hit the PNW/BC/Northern Tier.",
+  "description": "Cold powder morning across parts of the Intermountain West.  Two more waves inbound on the NW Flow for Tetons, Wasatch, and Central & Northern Mountains of Colorado.  Possibly a more active southern track storm track on/after 12/20-12/23.",
   "transcript": {
     "status": "unavailable",
     "source": null,
     "chars": 0,
     "errors": [
-      "youtube-transcript-api: RequestBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=y0KJw9uZfdk! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
-      "yt-dlp: RuntimeError: ERROR: [youtube] y0KJw9uZfdk: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp for how to manually pass cookies. Also see https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies for tips on effectively exporting YouTu"
+      "youtube-transcript-api: IpBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=FALE_x6yQ4o! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
+      "yt-dlp: RuntimeError: ERROR: [youtube] FALE_x6yQ4o: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp for how to manually pass cookies. Also see https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies for tips on effectively exporting YouTube cookies"
     ]
   },
   "summary": {
     "method": "extractive",
-    "headline": "NW Flow hangs on with additional waves of snow accumulation through 12/15 for Tetons, Wasatch, and Central & Northern Mountains of Colorado.",
+    "headline": "Cold powder morning across parts of the Intermountain West.",
     "storms": [
       {
-        "when": "Dec 15",
-        "start": "2026-12-15",
-        "end": "2026-12-15",
-        "text": "NW Flow hangs on with additional waves of snow accumulation through 12/15 for Tetons, Wasatch, and Central & Northern Mountains of Colorado.",
+        "when": "Dec 20–23",
+        "start": "2026-12-20",
+        "end": "2026-12-23",
+        "text": "Possibly a more active southern track storm track on/after 12/20-12/23.",
         "states": []
       }
     ],
