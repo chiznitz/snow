@@ -13,8 +13,8 @@ Sites are defined in the `REGIONS` / `LOCATIONS` arrays in `index.html`. Each lo
   HRRR (HRRR to ~48h), all from Open-Meteo's 16-day daily forecast downscaled to each site's elevation.
 - **Loading and fallback:** `.github/workflows/live.yml` runs `scripts/live.py` every 2 hours and writes
   `live.json`, a snapshot of the exact SNOTEL (last 170 h), daily forecast, NWS gridpoint, hourly forecast and
-  700 mb wind responses the page would fetch itself.
-  The page renders from that snapshot first (same origin, ~80 KB gzipped), so it is readable before any
+  ridge wind responses the page would fetch itself (wind is trimmed to the two pressure levels each spot uses).
+  The page renders from that snapshot first (same origin, ~135 KB gzipped), so it is readable before any
   third-party request is sent, then updates progressively: SNOTEL and NWS are always refreshed live; Open-Meteo
   is only called live when the snapshot is more than 3 hours old or you tap refresh (the cron is every 2 hours,
   but GitHub starts it up to ~50 minutes late, so a 2-hour window left most visitors making their own calls).
@@ -58,7 +58,7 @@ Sites are defined in the `REGIONS` / `LOCATIONS` arrays in `index.html`. Each lo
   loads that region's data on page load, and a first visit with starred spots starts the webcams on the first
   starred resort that has one.
   The card's 24H / 48H / 72H / 7D / 14D control drives one chart: hourly bars (median of the global models, faint
-  model band, HRRR line, temperature, 700 mb wind arrows) with the SNOTEL depth trace for the same span to the left
+  model band, HRRR line, temperature, ridgetop wind arrows) with the SNOTEL depth trace for the same span to the left
   of "now", or the daily bars for 7D / 14D. Above the chart: one total and a High / Medium / Low confidence chip
   (model count and spread; the raw range is in the chip's tooltip and under "Model by model"), then a one-line
   model-agreement sentence. Snowpack shows depth with 24h / 7d change, SWE as a small line, and a 7-day trace.
@@ -69,10 +69,17 @@ Sites are defined in the `REGIONS` / `LOCATIONS` arrays in `index.html`. Each lo
   and the regional zones that replace it on Nov 1 both work) and stores the latest product per zone with danger by
   elevation band, problems, aspects and discussion. Each card shows these as expandable sections; early season
   shows "No avalanche forecast issued yet". Deadwood Summit has no avalanche center.
-- **Wind loading:** per card, an estimate from Open-Meteo hourly 700 mb wind (one batched request, client side):
-  the snowfall-weighted mean wind during the last 72 h of snow and during the next storm, the lee aspects
-  (opposite the wind), and a cross-check against any wind-slab problem the avalanche center lists. The card shows
-  one line (loaded aspects, wind, storm) with the full sentences and the cross-check under "Details".
+- **Snow pockets (wind loading):** per card, an estimate of which aspects gain wind-drifted snow and which lose it.
+  - *Ridgetop wind:* GFS (HRRR for its first ~48 h) and ECMWF, averaged. 700 mb is only about 9,900 ft, below most
+    spots, so wind is interpolated between 850/700 or 700/600 mb to roughly 1,000 ft above the spot. NWS sustained
+    wind raises it where it is stronger, and NWS gusts can start light drifting when the mean wind is just short.
+  - *Snow:* NWS hourly snowfall ahead (GFS if NWS is down). The last 72 h is GFS/HRRR scaled to the SNOTEL gain.
+  - *Drift:* each hour, wind over a temperature-based threshold (Li & Pomeroy 1997, ~16–21 mph; none at 33°F and up)
+    moves snow to the lee side at a rate that grows with wind speed cubed (Föhn 1980), limited by the loose snow
+    available, which bonds with a 36 h half-life. Hours add up by aspect; the total sets Light / Moderate / Heavy.
+  - *Card:* loaded and scoured aspects, wind and storm window (in order when the wind swings more than 60°), with
+    half-day timing, terrain notes and the avalanche center's wind-slab problem under "Where and when".
+  - It knows nothing about individual ridges and valleys, and the levels have not been checked against field reports.
 - **Webcams:** still images (cache-busted every 5 min) with optional live players, defined in `WEBCAMS` in
   `index.html`. Purgatory and Wolf Creek use Brownrice, Telluride uses ipcamlive, Grand Targhee uses SeeJH stills
   (its streams block embedding), Brundage serves its own JPGs, and I-70 Vail Pass uses public COtrip stills

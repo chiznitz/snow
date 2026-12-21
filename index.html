@@ -203,7 +203,7 @@ h2.sec small{text-transform:none;letter-spacing:0;font-weight:400;color:var(--di
 .snow1{background:#0b1330;border-radius:12px;padding:10px 11px}
 .snow1 .swe{font-size:12.5px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
 .snow1 .swe b{font-weight:650}
-.wind details.x{background:#ffffff08;margin-top:6px}
+.wind details.x{background:#ffffff08;margin-top:6px;flex:1 0 100%;min-width:0}
 .wind details.x summary{padding:7px 9px;font-size:12px}
 .wind details.x .xb{padding:0 9px 9px;font-size:12.5px}
 .hnote{font-size:12.5px;color:var(--muted);background:#0b1330;border-radius:12px;padding:12px}
@@ -226,12 +226,24 @@ details.models td{text-align:right;padding:5px 6px;border-top:1px solid #ffffff0
 details.models th:first-child,details.models td:first-child{text-align:left}
 details.models th:not(:first-child),details.models td:not(:first-child){white-space:nowrap;padding-left:4px;padding-right:4px}
 details.models td.na{color:var(--dim);font-weight:400}
-.wind{display:flex;gap:10px;align-items:flex-start;background:#0b1330;border-radius:12px;padding:9px 11px;font-size:13px;line-height:1.4}
-.wind svg{flex:none;width:52px;height:52px}
-.wind .l{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;font-weight:650;margin-bottom:2px}
+.wind{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;background:#0b1330;border-radius:12px;padding:9px 11px;font-size:13px;line-height:1.4}
+.wind svg{flex:none;width:72px;height:72px}
+.wind .wb{flex:1;min-width:0}
+.wind .l{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;font-weight:650;margin-bottom:3px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .wind .l b{color:var(--warn);font-weight:650}
+.wind .wb .l{letter-spacing:.01em;gap:6px}.wind .wb .l span{white-space:nowrap}
 .wind b{color:var(--text);font-weight:650}
 .wind .lee{color:var(--ice)}
+.wind .sc{color:var(--warn)}
+.wind .w{font-size:12px;color:var(--muted);margin-top:2px}
+.wind .dl{display:inline-block;border-radius:999px;padding:1px 7px;font-size:10.5px;font-weight:700;letter-spacing:0;text-transform:none;white-space:nowrap;background:#26335f;color:#cbd5e1}
+.wind .dl.d1{background:#1e4a6e;color:#d6f0ff}.wind .dl.d2{background:#7dd3fc;color:#0b1330}.wind .dl.d3{background:#c084fc;color:#14092b}
+.wind .ph{width:100%;border-collapse:collapse;margin:2px 0 10px;font-size:12px;font-variant-numeric:tabular-nums}
+.wind .ph th{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em;text-align:left;font-weight:650;padding:3px 4px 3px 0}
+.wind .ph td{padding:5px 4px 5px 0;border-top:1px solid #ffffff12}
+.wind .ph th,.wind .ph td:not(:first-child){white-space:nowrap}
+.wind .ph small{color:var(--muted)}
+.wind .ph td:last-child,.wind .ph th:last-child{text-align:right;padding-right:0}
 .wind .xc{display:block;margin-top:4px;font-size:12px;color:var(--muted)}
 .wind .err{color:var(--muted)}
 details.x{margin-top:8px;background:#0b1330;border-radius:12px;font-size:13px}
@@ -542,7 +554,7 @@ async function cachedFallback(key, snapFn, err) {
 
 // api.weather.gov wants a User-Agent; browsers send their own (the header is forbidden to set).
 // CORS is open. 5xx and 429 get exponential backoff; 4xx fails immediately. Grid JSON is ~300 KB,
-// so we slim to snowfallAmount before writing localStorage (quota is a few MB).
+// so we slim to snowfall and wind before writing localStorage (quota is a few MB).
 async function fetchNwsCached(key, url, check, snapFn, slim) {
   let err;
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -918,8 +930,11 @@ function renderSnotel(st, rec, saved, retry) {
   const asOf = Math.max(dl ? dl.t : 0, wl ? wl.t : 0);
   const stale = now - asOf > 6 * HOUR;
   const d24 = changeOver(depth, 24), d48 = changeOver(depth, 48), d72 = changeOver(depth, 72), d168 = changeOver(depth, 168);
-  const w24 = changeOver(swe, 24), w168 = changeOver(swe, 168);
-  snotelState[st.id] = {name:st.name, depth:dl && dl.v, d24, d48, d72, d168, series:depth};
+  const w24 = changeOver(swe, 24), w72 = changeOver(swe, 72), w168 = changeOver(swe, 168);
+  snotelState[st.id] = {name:st.name, depth:dl && dl.v, d24, d48, d72, d168, series:depth,
+    // New snow over 72 h: settled depth gain, or water gain at 10:1 when the pack settled under it.
+    new72:stale || (d72 == null && w72 == null) ? null : Math.max(0, d72 || 0, (w72 || 0) * 10)};
+  if (windState[st.id]) renderWind(st);
   setCell(st.id, "depth", dl ? Math.round(dl.v) + '"' : "—", dl ? "" : "na", dl && dl.v >= 0.5 ? `color:${snowColor(dl.v)}` : "", dl ? dl.v : null);
   [d24, d48, d72, d168].forEach((v, i) => {
     if (v == null) { setCell(st.id, PAST_COLS[i], "—", "na"); return; }
@@ -1004,11 +1019,27 @@ function nwsSumRange(hours, from, to) {
   }
   return seen ? s : null;
 }
+// Sustained wind and gusts as whole mph per hour from t0. live.py writes the same shape.
+function nwsWind(p) {
+  const rows = [];
+  for (const [key, f] of [["spd", p.windSpeed], ["gust", p.windGust]]) {
+    if (!f || !/km_h/.test(f.uom || "")) continue;
+    for (const r of f.values || []) {
+      const [iso, dur] = String(r.validTime).split("/"), a = Date.parse(iso), b = a + parseIsoDuration(dur);
+      if (r.value != null && b > a) rows.push([key, a, b, Math.round(r.value * 0.62137)]);
+    }
+  }
+  if (!rows.length) return null;
+  const t0 = Math.floor(Math.min(...rows.map(r => r[1])) / HOUR) * HOUR, n = Math.ceil((Math.max(...rows.map(r => r[2])) - t0) / HOUR);
+  const out = {t0, spd:Array(n).fill(null), gust:Array(n).fill(null)};
+  for (const [key, a, b, v] of rows) for (let i = Math.floor((a - t0) / HOUR); i < (b - t0) / HOUR; i++) out[key][i] = v;
+  return out;
+}
 function slimNws(raw) {
   const p = raw.properties || raw;
   if (!p.snowfallAmount || !Array.isArray(p.snowfallAmount.values)) throw new Error("NWS gridpoint had no snowfallAmount.");
   return {updateTime:p.updateTime, validTimes:p.validTimes, elevation:p.elevation,
-    gridId:p.gridId, gridX:p.gridX, gridY:p.gridY, snowfallAmount:p.snowfallAmount};
+    gridId:p.gridId, gridX:p.gridX, gridY:p.gridY, snowfallAmount:p.snowfallAmount, wind:nwsWind(p)};
 }
 const checkPoints = j => { if (!j.properties || !j.properties.forecastGridData) throw new Error("NWS /points had no forecastGridData."); };
 const checkNwsGrid = j => { if (!j.snowfallAmount || !Array.isArray(j.snowfallAmount.values)) throw new Error("NWS gridpoint had no snowfallAmount."); };
@@ -1060,13 +1091,14 @@ function applyNws(loc, res, meta) {
   nwsState[loc.id] = {
     hours, start:keys[0], end:keys[keys.length - 1] + HOUR,
     updateTime:data.updateTime ? Date.parse(data.updateTime) : 0,
-    office,
+    office, wind:data.wind || null,
     grid:office && gx != null ? `${office} ${gx},${gy}` : "",
     savedAt:res.savedAt,
   };
   const fc = fcState[loc.id];
   if (fc) { stitchOfficial(fc, loc); renderForecast(panelBody("fc", loc), fc); }
   setNext(loc);
+  if (windState[loc.id]) renderWind(loc);
   ensureAfd(office);
   return res.savedAt ? "saved" : true;
 }
@@ -1586,47 +1618,122 @@ async function loadConditions() {
   return !!cond;
 }
 
-/* ---------------- Wind loading estimate ---------------- */
+/* ---------------- Snow pockets: wind loading estimate ---------------- */
 
 const windState = {};
 const DIR16 = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
 const DIR8 = ["N","NE","E","SE","S","SW","W","NW"];
 const dir16 = d => DIR16[Math.round(((d % 360) + 360) % 360 / 22.5) % 16];
-function leeText(d) {
-  const lee = (d + 180) % 360, i = Math.round(lee / 45), off = lee - i * 45;
-  const a = DIR8[i % 8], b = DIR8[(i + (off > 0 ? 1 : 7)) % 8];
-  return Math.abs(off) > 12 ? `${a}/${b}` : a;
-}
 const rnd5 = v => Math.max(5, Math.round(v / 5) * 5);
+const RAD = Math.PI / 180;
 
-// Snowfall-weighted mean wind over a set of hours: direction, how steady it was, and a typical speed range.
-function windStats(h, idx) {
-  let sx = 0, sy = 0, w = 0, snow = 0;
-  const sp = [];
-  for (const i of idx) {
-    const wt = h.snow[i] || 0, d = h.dir[i] * Math.PI / 180;
-    sx += Math.sin(d) * wt; sy += Math.cos(d) * wt; w += wt; snow += wt;
-    sp.push([h.spd[i], wt]);
+// 700 mb is only ~9,900 ft, below most of these spots, so ridge wind is interpolated between the two
+// pressure levels around a ridgetop ~1,000 ft above the spot. live.py keeps the same two levels.
+const WIND_MODELS = ["gfs_seamless", "ecmwf_ifs025"], LEVEL_FT = {850:4800, 700:9900, 600:13800};
+const ridgeFt = loc => loc.m * 3.2808 + 1000;
+const ridgeLevels = loc => ridgeFt(loc) < LEVEL_FT[700] ? [850, 700] : [700, 600];
+
+// Mean speed with a vector-mean direction, so 350° and 10° average to north.
+function blendWind(parts) {
+  let s = 0, x = 0, y = 0, w = 0;
+  for (const [spd, dir, wt] of parts) {
+    if (spd == null || dir == null || !(wt > 0)) continue;
+    s += spd * wt; x += spd * wt * Math.sin(dir * RAD); y += spd * wt * Math.cos(dir * RAD); w += wt;
   }
-  if (!w) return null;
-  const dir = (Math.atan2(sx, sy) * 180 / Math.PI + 360) % 360, steady = Math.hypot(sx, sy) / w;
-  sp.sort((a, b) => a[0] - b[0]);
-  let acc = 0, lo = sp[0][0], hi = sp[sp.length - 1][0];
-  for (const [v, wt] of sp) { if (acc <= w * .25) lo = v; if (acc <= w * .75) hi = v; acc += wt; }
-  return {dir, steady, lo:rnd5(lo), hi:rnd5(hi), snow, hours:idx.length};
+  return w ? {spd:s / w, dir:(Math.atan2(x, y) / RAD + 360) % 360} : null;
 }
 
-function compass(dir, steady) {
-  if (dir == null) return `<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" fill="#15203f" stroke="#3a4778"/><text x="26" y="30" fill="#5d6b96" font-size="11" text-anchor="middle">calm</text></svg>`;
-  const lee = dir + 180, r = 22, cx = 26, cy = 26, toXY = (a, rr) => [cx + rr * Math.sin(a * Math.PI / 180), cy - rr * Math.cos(a * Math.PI / 180)];
-  const [x1, y1] = toXY(lee - 45, r), [x2, y2] = toXY(lee + 45, r), [tx, ty] = toXY(dir, r - 6), [hx, hy] = toXY(lee, r - 6);
-  return `<svg viewBox="0 0 52 52" aria-label="Wind from ${dir16(dir)}, lee slopes face ${leeText(dir)}">
-    <circle cx="${cx}" cy="${cy}" r="${r}" fill="#15203f" stroke="#3a4778"/>
-    <path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 0 1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="#7dd3fc" opacity="${(0.18 + 0.3 * steady).toFixed(2)}"/>
-    <text x="26" y="9" fill="#8d9cc7" font-size="7" text-anchor="middle" font-weight="700">N</text>
-    <line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
-    <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="3" fill="#fff"/>
-  </svg>`;
+// Wind (mph) needed to move dry snow at a given temperature: Li & Pomeroy 1997, ~16 mph in deep cold to ~21 near freezing.
+function driftThreshold(tempF) {
+  const c = Math.max(-27, Math.min(0, (tempF - 32) / 1.8));
+  return (9.43 + 0.18 * c + 0.0033 * c * c) * 2.237;
+}
+const WET_F = 33, POOL_KEEP = Math.pow(0.5, 1 / 36);
+// Extra lee-slope snow (inches/hour) for a ridge wind: Föhn 1980, 8e-5·U³ m/day, flat above 20 m/s.
+const leeRate = mph => 8e-5 * Math.pow(Math.min(mph / 2.237, 20), 3) * 39.37 / 24;
+
+// Hour-by-hour drift: snow joins a loose-snow pool that bonds with a 36 h half-life; wind over the
+// threshold moves it to the lee side. The upwind fetch is taken as twice the lee slope it feeds.
+function driftHours(loc) {
+  const h = windState[loc.id], nws = nwsOk(loc) ? nwsState[loc.id] : null, sn = loc.triplet && snotelState[loc.id], now = Date.now();
+  const from = now - 72 * HOUR;
+  let scale = 1;
+  if (sn && sn.new72 != null) {
+    const model = h.t.reduce((s, t, i) => t > from && t <= now ? s + (h.snow[i] || 0) : s, 0);
+    if (model >= 0.5) scale = Math.max(0.25, Math.min(3, sn.new72 / model));
+  }
+  let pool = 0;
+  const out = [];
+  h.t.forEach((t, i) => {
+    if (t <= from || h.spd[i] == null) return;
+    const s = t - HOUR;   // Open-Meteo snowfall at t covers the hour before it; NWS hours are keyed by their start
+    let snow = h.snow[i] || 0;
+    if (t <= now) snow *= scale;
+    else if (nws && s >= nws.start && s < nws.end) snow = nws.hours[s] || 0;
+    const w = nws && nws.wind, k = w ? (s - w.t0) / HOUR : -1;
+    const gust = w && t > now ? w.gust[k] : null, base = w && t > now ? w.spd[k] : null;
+    const temp = h.temp[i] == null ? 25 : h.temp[i], need = driftThreshold(temp);
+    let spd = Math.max(h.spd[i], base || 0), q = 0;
+    pool = pool * POOL_KEEP + snow;
+    if (temp >= WET_F) pool *= 0.8;
+    else {
+      const eff = spd >= need ? spd : gust != null && gust * 0.7 >= need ? need : 0;
+      q = Math.min(leeRate(eff), pool * 0.5);
+      pool -= q / 2;
+    }
+    out.push({t, snow, spd, dir:h.dir[i], gust, temp, q, split:h.split[i]});
+  });
+  return out;
+}
+
+const DRIFT_WORDS = ["Little drifting", "Light", "Moderate", "Heavy"];
+const driftLevel = (q, k = 1) => q >= 8 * k ? 3 : q >= 3 * k ? 2 : q >= 1 * k ? 1 : 0;
+
+// Totals over a set of hours: which aspects gain and lose snow, and the wind that did it.
+function driftStats(hrs, k = 1, fixed = null) {
+  if (!hrs.length) return null;
+  const net = DIR8.map(() => 0);
+  let q = 0, x = 0, y = 0, snow = 0, split = 0, ts = 0, tw = 0;
+  const moving = hrs.filter(h => h.q > 0.005);
+  for (const h of hrs) snow += h.snow;
+  for (const h of moving) {
+    q += h.q; x += h.q * Math.sin(h.dir * RAD); y += h.q * Math.cos(h.dir * RAD); if (h.split) split += h.q;
+    DIR8.forEach((_, a) => { net[a] -= h.q * Math.cos((h.dir - a * 45) * RAD); });
+  }
+  const level = fixed == null ? driftLevel(q, k) : fixed, used = level ? moving : hrs, wt = level ? h => h.q : h => h.snow + 0.01;
+  const mean = blendWind(used.map(h => [h.spd, h.dir, wt(h)]));
+  for (const h of used) { ts += h.temp * wt(h); tw += wt(h); }
+  const sp = used.map(h => [h.spd, wt(h)]).sort((a, b) => a[0] - b[0]), tot = sp.reduce((s, p) => s + p[1], 0);
+  const pct = f => { let acc = 0; for (const [v, w] of sp) { acc += w; if (acc >= tot * f) return v; } return sp[sp.length - 1][0]; };
+  const gusts = hrs.map(h => h.gust).filter(v => v != null);
+  return {q, level, snow, net, dir:mean.dir, steady:q ? Math.hypot(x, y) / q : 0, lo:rnd5(pct(.2)), hi:rnd5(pct(.8)),
+    gust:gusts.length ? rnd5(Math.max(...gusts)) : null, temp:ts / tw, split:q > 0 && split / q > 0.5, hours:moving.length, a:hrs[0].t, b:hrs[hrs.length - 1].t};
+}
+
+// "E", "NE/E" or "NE–SE" for each run of neighboring aspects.
+function aspectText(net, sign) {
+  const max = Math.max(...net.map(v => v * sign));
+  if (max <= 0) return "";
+  const on = net.map(v => v * sign >= max * 0.75), runs = [];
+  for (let i = 0; i < 8; i++) {
+    if (!on[i] || on[(i + 7) % 8]) continue;
+    let n = 1;
+    while (n < 8 && on[(i + n) % 8]) n++;
+    const a = DIR8[i], b = DIR8[(i + n - 1) % 8];
+    runs.push(n === 1 ? a : n === 2 ? `${a}/${b}` : `${a}–${b}`);
+  }
+  return runs.join(" and ");
+}
+
+// Eight aspect wedges: blue gains snow, amber loses it. The arrow is the wind.
+function aspectRose(s, dirs = s ? [s.dir] : []) {
+  const c = 36, r = 33, xy = (a, rr) => `${(c + rr * Math.sin(a * RAD)).toFixed(1)},${(c - rr * Math.cos(a * RAD)).toFixed(1)}`;
+  const on = s && s.level, max = on ? Math.max(...s.net.map(Math.abs)) : 0;
+  const wedges = on && max ? s.net.map((v, i) => `<path d="M${c},${c} L${xy(i * 45 - 22.5, r)} A${r},${r} 0 0 1 ${xy(i * 45 + 22.5, r)} Z" fill="${v > 0 ? "#7dd3fc" : "#fbbf24"}" opacity="${(Math.pow(Math.abs(v) / max, 2) * (v > 0 ? 0.75 : 0.4)).toFixed(2)}"/>`).join("") : "";
+  const arrow = dirs.map((d, i) => `<g opacity="${i < dirs.length - 1 ? 0.5 : 1}"><path d="M${xy(d, 19)} L${xy(d + 180, 15)}" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M${xy(d + 180, 21)} L${xy(d + 150, 12)} L${xy(d + 210, 12)} Z" fill="#fff"/></g>`).join("");
+  const label = !s ? "No wind data" : on ? `Wind from ${dirs.map(dir16).join(" then ")}. Loading on ${aspectText(s.net, 1)}, scoured on ${aspectText(s.net, -1)}.` : `Wind from ${dir16(s.dir)}, little drifting`;
+  return `<svg viewBox="0 0 72 72" role="img" aria-label="${label}"><circle cx="${c}" cy="${c}" r="${r}" fill="#15203f" stroke="#3a4778"/>${wedges}${arrow}
+    ${["N", "E", "S", "W"].map((d, i) => { const [x, y] = xy(i * 90, 27.5).split(","); return `<text x="${x}" y="${(+y + 2.8).toFixed(1)}" fill="#eef3ff" font-size="8" text-anchor="middle" font-weight="700">${d}</text>`; }).join("")}</svg>`;
 }
 
 function windSlabCheck(loc) {
@@ -1637,43 +1744,117 @@ function windSlabCheck(loc) {
   return `<span class="xc">Cross-check: ${esc(z.center_id)} lists <b>${esc(ws[0].name)}</b> on ${esc(locationText(ws[0].aspects_elevations) || "unspecified aspects")}.</span>`;
 }
 
+// The next storm worth the name (1"+, else the first snow), plus up to 24 h of wind on it afterwards.
+function nextStorm(future) {
+  const groups = [];
+  for (const h of future) {
+    if (h.snow < 0.05) continue;
+    const g = groups[groups.length - 1];
+    if (g && h.t - g.b <= 12 * HOUR) { g.b = h.t; g.snow += h.snow; } else groups.push({a:h.t, b:h.t, snow:h.snow});
+  }
+  const g = groups.find(x => x.snow >= 1) || groups[0];
+  if (!g) return null;
+  const nxt = groups[groups.indexOf(g) + 1], cap = Math.min(g.b + 24 * HOUR, nxt ? nxt.a - HOUR : Infinity);
+  let end = g.b;
+  for (const h of future) if (h.t > g.b && h.t <= cap && h.q > 0.02) end = h.t;
+  return {a:g.a, stormEnd:g.b, b:end};
+}
+
+const turned = (a, b, deg) => Math.cos((a - b) * RAD) < Math.cos(deg * RAD);
+
+// Half-day blocks (6a–6p, 6p–6a MT); neighbors with the same answer are merged.
+function driftPhases(hrs) {
+  const blocks = [];
+  for (const h of hrs) {
+    const s = h.t - HOUR, hr = mtHour(s), day = hr >= 6 && hr < 18, name = `${wdayFmt.format(new Date(hr < 6 ? s - 6 * HOUR : s))} ${day ? "day" : "night"}`;
+    const last = blocks[blocks.length - 1];
+    if (last && last.name === name) last.hrs.push(h); else blocks.push({name, end:name, hrs:[h]});
+  }
+  const out = [];
+  for (const b of blocks) {
+    b.s = driftStats(b.hrs, 0.5);
+    b.lee = b.s.level ? aspectText(b.s.net, 1) : "";
+    const p = out[out.length - 1];
+    if (p && p.s.level === b.s.level && p.lee === b.lee && !turned(p.s.dir, b.s.dir, 45)) {
+      const hs = p.hrs.concat(b.hrs);
+      Object.assign(p, {end:b.name, hrs:hs, s:driftStats(hs, 0.5, p.s.level)});
+    } else out.push(b);
+  }
+  return out;
+}
+
+// When the wind swings more than 60° while snow is moving, the average aspect is misleading, so
+// report each direction in order. Returns [] for a steady wind.
+function driftTurns(phases, steady) {
+  const total = phases.reduce((a, p) => a + p.s.q, 0), out = [];
+  for (const p of phases) {
+    if (!p.s.level || p.s.q < total * 0.15) continue;
+    const g = out[out.length - 1];
+    if (g && !turned(g.s.dir, p.s.dir, 60)) { g.hrs = g.hrs.concat(p.hrs); g.end = p.end; g.s = driftStats(g.hrs, 0.5); }
+    else out.push({name:p.name, end:p.end, hrs:p.hrs, s:p.s});
+  }
+  return out.length > 1 || steady < 0.5 ? out.map(g => ({...g, lee:aspectText(g.s.net, 1)})) : [];
+}
+
+const spanText = p => p.name === p.end ? p.name : p.name.slice(0, 3) === p.end.slice(0, 3) ? p.name.slice(0, 3) : `${p.name}–${p.end}`;
+const mphText = s => s.lo === s.hi ? `${s.lo} mph` : `${s.lo}–${s.hi} mph`;
+const driftChip = (level, none = DRIFT_WORDS[0]) => `<span class="dl d${level}">${level ? DRIFT_WORDS[level] : none}</span>`;
+
 function renderWind(loc) {
   const el = $("wind-" + loc.id), h = windState[loc.id];
   if (!h) return;
-  const now = Date.now();
-  const snowy = i => (h.snow[i] || 0) >= 0.05;
-  const past = h.t.map((t, i) => i).filter(i => h.t[i] <= now && h.t[i] > now - 72 * HOUR && snowy(i));
-  const future = h.t.map((t, i) => i).filter(i => h.t[i] > now && snowy(i));
-  let storm = [];
-  if (future.length) { storm = [future[0]]; for (const i of future.slice(1)) { if (h.t[i] - h.t[storm[storm.length - 1]] <= 12 * HOUR) storm.push(i); else break; } }
-  const ps = windStats(h, past), fs = windStats(h, storm);
-  const line = (s, lead) => {
-    const spd = `<b>${dir16(s.dir)} winds ${s.lo === s.hi ? s.lo : `${s.lo}–${s.hi}`} mph</b>${s.steady < 0.5 ? " (shifting around)" : ""} during ~${s.hours}h of snowfall`;
-    if (s.hi < 15) return `${lead} ${spd}: too light to drift much, so snow should land fairly evenly.`;
-    return `${lead} ${spd}, so <b class="lee">${leeText(s.dir)}-facing slopes</b> and the gullies and bowls below them ${s.steady < 0.5 ? "may" : "likely"} hold deeper, wind-drifted snow.`;
-  };
-  const main = fs || ps;
-  const when = fs ? `the ${rangeLabel(h.days, h.dayOf(h.t[storm[0]]), h.dayOf(h.t[storm[storm.length - 1]]))} storm` : "the last 72h of snow";
-  const spdTxt = s => `${dir16(s.dir)} ${s.lo === s.hi ? s.lo : `${s.lo}–${s.hi}`} mph`;
-  const one = !main ? `<b>No new loading</b> · no snowfall in the last 72h or the next 10 days`
-    : main.hi < 15 ? `<b>Too light to drift</b> · ${spdTxt(main)} during ${when}`
-    : `<b class="lee">${leeText(main.dir)}-facing slopes loaded</b> · ${spdTxt(main)} during ${when}${main.steady < 0.5 ? " (shifting)" : ""}`;
-  let txt = "";
-  if (ps) txt += line(ps, "Last 72h:");
-  else {
-    const recent = h.t.map((t, i) => i).filter(i => h.t[i] <= now && h.t[i] > now - 24 * HOUR);
-    const avg = recent.length ? recent.reduce((a, i) => a + h.spd[i], 0) / recent.length : 0;
-    txt += `Last 72h: little or no snowfall here, so no new wind loading${avg >= 20 ? ` (ridge winds have averaged ${Math.round(avg)} mph, so any loose surface snow could still be drifting)` : ""}.`;
+  const now = Date.now(), hrs = driftHours(loc), future = hrs.filter(x => x.t > now);
+  const past = driftStats(hrs.filter(x => x.t <= now)), storm = nextStorm(future);
+  let win = storm ? future.filter(x => x.t >= storm.a && x.t <= storm.b) : [], kind = "storm";
+  if (!storm || storm.a > now + 72 * HOUR) {
+    const soon = future.filter(x => x.t <= now + 48 * HOUR), ss = driftStats(soon);
+    if (ss && ss.level) { win = soon; kind = "old"; }
+    else if (past && past.level) { win = []; kind = "past"; }
   }
-  if (fs) txt += ` <br>${line(fs, `Next storm (${rangeLabel(h.days, h.dayOf(h.t[storm[0]]), h.dayOf(h.t[storm[storm.length - 1]]))}):`)}`;
-  else txt += " No snowfall in the next 10 days, so nothing new to load.";
-  el.innerHTML = `${compass(main ? main.dir : null, main ? main.steady : 0)}<div style="flex:1;min-width:0"><div class="l">Wind loading · <b>estimate</b></div>${one}`
-    + `<details class="x"><summary><span class="t">Details</span><span class="s">ridge-level (700 mb) winds · storm timing from GFS</span></summary><div class="xb">${txt}${windSlabCheck(loc)}</div></details></div>`;
+  const s = kind === "past" ? past : driftStats(win);
+  const label = `<div class="l"><span>Snow pockets · <b>estimate</b></span>${s ? driftChip(s.level) : ""}</div>`;
+  const stormWhen = storm && rangeLabel(h.days, h.dayOf(storm.a - HOUR), h.dayOf(storm.stormEnd - HOUR));
+  const src = nwsOk(loc) ? "NWS" : "GFS";
+  const phases = driftPhases(win), turns = s && s.level ? driftTurns(phases, s.steady) : [], dirs = turns.length > 1 ? [turns[0].s.dir, turns[turns.length - 1].s.dir] : turns.length ? [turns[0].s.dir] : s ? [s.dir] : [];
+  const rose = turns.length === 1 ? turns[0].s : s;
+  const when = kind === "storm" ? `${stormWhen} storm, ${fmtIn(win.filter(x => x.t <= storm.stormEnd).reduce((a, x) => a + x.snow, 0))}" ${src}` : kind === "old" ? "next 48h, moving snow already down" : "last 72h";
+  let body;
+  if (!s) body = `<b>No new pockets</b><div class="w">No snow in the next 7 days to drift</div>`;
+  else {
+    const wind = `<div class="w">${dirs.map(dir16).join(" then ")} ${mphText(s)} at ridgetop${s.gust && s.gust > s.hi ? `, gusts ${s.gust}` : ""} · ${when}</div>`;
+    body = !s.level ? `<b>${s.temp >= WET_F && s.hi >= 20 ? "Too warm and wet to drift much" : s.snow < 1 ? "Not much snow to drift" : "Mostly even coverage"}</b>${wind}`
+      : turns.length ? `<div>Pockets on ${turns.map((g, i) => `${i ? "then " : ""}<b class="lee">${g.lee}</b> slopes ${spanText(g)}`).join(", ")}</div><div>${s.level > 1 ? "Scoured" : "Thinner"} on <b class="sc">${aspectText(rose.net, -1)}</b> slopes and ridgetops</div>${wind}`
+      : s.steady < 0.5 ? `<b class="lee">Wind shifts, so pockets move around</b>${wind}`
+      : `<div>Pockets on <b class="lee">${aspectText(s.net, 1)}-facing</b> slopes</div><div>${s.level > 1 ? "Scoured" : "Thinner"} on <b class="sc">${aspectText(s.net, -1)}-facing</b> slopes and ridgetops</div>${wind}`;
+  }
+  const more = [];
+  if (s && s.level) {
+    const side = Math.round(s.dir / 45 + 2) % 8, lee = aspectText(s.net, 1);
+    if (turns.length) more.push(`<p><b>Where to look:</b> just below ridgelines, then bowls, gullies and the downwind edge of trees.${turns.length > 1 ? ` The later wind can strip pockets the earlier one built, so favor <b class="lee">${turns[turns.length - 1].lee}</b> faces once it turns.` : ""}</p>`);
+    else if (s.steady >= 0.5) more.push(`<p><b>Where to look:</b> just below ridgelines on ${lee} faces, then bowls, gullies and the downwind edge of trees. On ${DIR8[side]}- and ${DIR8[(side + 4) % 8]}-facing slopes the wind blows across, so check the ${lee} side of ribs and gullies.</p>`);
+    more.push(`<p><b>Snow:</b> ${s.temp >= 27 ? "near freezing, so it takes more wind to move and pockets set up dense" : "cold and dry, so it moves easily"}${s.hi >= 35 ? "; winds this strong pack pockets into stiff slabs" : ""}.</p>`);
+    if (s.split) more.push("<p><b>Less certain:</b> GFS/HRRR and ECMWF disagree on wind direction by more than 45°.</p>");
+  }
+  if (win.length) {
+    const rows = phases.map(p => `<tr><td>${spanText(p)}</td><td>${dir16(p.s.dir)} ${p.s.hi}${p.s.gust && p.s.gust > p.s.hi ? `<small> g${p.s.gust}</small>` : ""}</td><td>${fmtIn(p.s.snow)}"</td><td>${p.lee ? `<b class="lee">${p.lee}</b>` : "—"}</td><td>${driftChip(p.s.level, "Little")}</td></tr>`).join("");
+    more.push(`<table class="ph"><thead><tr><th>When</th><th>Wind</th><th>Snow</th><th>Loads</th><th>Drift</th></tr></thead><tbody>${rows}</tbody></table>`);
+  }
+  if (past && kind !== "past") more.push(`<p><b>Already on the ground (72h):</b> ${past.level ? `${DRIFT_WORDS[past.level].toLowerCase()} drifting${past.steady >= 0.5 ? ` onto <b class="lee">${aspectText(past.net, 1)}</b> slopes` : " with shifting wind"}, ${dir16(past.dir)} ${mphText(past)}.` : "little or no new drifting."}</p>`);
+  if (s && s.level) more.push("<p>These pockets are also where wind slabs form. Check the avalanche forecast before skiing them.</p>");
+  more.push(windSlabCheck(loc));
+  more.push(`<span class="xc">Ridgetop wind is about ${(Math.round(ridgeFt(loc) / 100) * 100).toLocaleString()} ft, from ${loc.id === "hyder" ? "GFS" : "GFS/HRRR"} and ECMWF. ${src === "NWS" ? "Snow, gusts and surface wind are NWS." : "Snow is GFS while NWS is unavailable."} Local terrain can steer wind differently.</span>`);
+  const was = el.querySelector("details"), open = was && was.open;
+  el.innerHTML = `${aspectRose(rose, dirs)}<div class="wb">${label}${body}</div>`
+    + `<details class="x"${open ? " open" : ""}><summary><span class="t">Where and when</span><span class="s">terrain, timing, sources</span></summary><div class="xb">${more.join("")}</div></details>`;
 }
 
 const windUrl = locs => "https://api.open-meteo.com/v1/forecast"
   + `?latitude=${locs.map(fcLat).join(",")}&longitude=${locs.map(fcLon).join(",")}&elevation=${locs.map(l => l.m).join(",")}`
-  + "&hourly=snowfall,wind_speed_700hPa,wind_direction_700hPa&past_days=3&forecast_days=10&timezone=America%2FDenver&wind_speed_unit=mph&precipitation_unit=inch";
+  + `&hourly=snowfall,temperature_2m,${[850, 700, 600].map(p => `wind_speed_${p}hPa,wind_direction_${p}hPa`).join(",")}&models=${WIND_MODELS.join(",")}`
+  + "&past_days=3&forecast_days=7&timezone=America%2FDenver&wind_speed_unit=mph&precipitation_unit=inch&temperature_unit=fahrenheit";
+const checkWind = (d, locs) => {
+  if (!Array.isArray(d) || d.length !== locs.length || !d.every(r => r.hourly && r.hourly.wind_speed_700hPa_gfs_seamless)) throw new Error("Open-Meteo wind response was incomplete.");
+};
 function snapshotSlice(kind, locs) {
   const arr = snapshot && snapshot[kind];
   if (!Array.isArray(arr) || !arr.length) return null;
@@ -1684,29 +1865,34 @@ function snapshotSlice(kind, locs) {
 
 async function loadWind(locs = coreLocs()) {
   try {
-    const key = locs.length === LOCATIONS.length ? "wind" : "wind:" + locs.map(l => l.id).join(",");
-    const res = await fetchCached(key, windUrl(locs), d => {
-      if (!Array.isArray(d) || d.length !== locs.length) throw new Error("Open-Meteo wind response was incomplete.");
-    }, () => snapshotSlice("wind", locs));
+    const key = locs.length === LOCATIONS.length ? "ridge" : "ridge:" + locs.map(l => l.id).join(",");
+    const res = await fetchCached(key, windUrl(locs), d => checkWind(d, locs), () => snapshotSlice("wind", locs));
     return applyWind(res, locs);
   } catch (e) {
-    for (const loc of locs) if (!windState[loc.id]) $("wind-" + loc.id).innerHTML = `${compass(null, 0)}<div><div class="l">Wind loading</div><span class="err">Couldn't load ridge winds: ${esc(e.message)}</span></div>`;
+    for (const loc of locs) if (!windState[loc.id]) $("wind-" + loc.id).innerHTML = `${aspectRose(null)}<div class="wb"><div class="l">Snow pockets</div><span class="err">Couldn't load ridge winds: ${esc(e.message)}</span></div>`;
     return false;
   }
 }
 
 function applyWind(res, locs = LOCATIONS) {
-  const data = res.data;
-  if (!Array.isArray(data) || !data.length) throw new Error("Open-Meteo wind response was incomplete.");
-  const n = Math.min(data.length, locs.length);
-  for (let k = 0; k < n; k++) {
-    const rec = data[k], loc = locs[k], hh = rec.hourly, off = (rec.utc_offset_seconds || 0) * 1000;
+  checkWind(res.data, locs);
+  locs.forEach((loc, k) => {
+    const rec = res.data[k], hh = rec.hourly, off = (rec.utc_offset_seconds || 0) * 1000;
     const t = hh.time.map(x => Date.parse(x + ":00Z") - off);
     const days = [...new Set(hh.time.map(x => x.slice(0, 10)))];
-    windState[loc.id] = {t, snow:hh.snowfall, spd:hh.wind_speed_700hPa, dir:hh.wind_direction_700hPa, days, savedAt:res.savedAt,
-      dayOf:ms => days.indexOf(new Intl.DateTimeFormat("en-CA", {timeZone:TZ, year:"numeric", month:"2-digit", day:"2-digit"}).format(new Date(ms)))};
+    const [lo, hi] = ridgeLevels(loc), up = Math.max(0, Math.min(1, (ridgeFt(loc) - LEVEL_FT[lo]) / (LEVEL_FT[hi] - LEVEL_FT[lo])));
+    const at = (v, p, m, i) => { const a = hh[`wind_${v}_${p}hPa_${m}`]; return a ? a[i] : null; };
+    const spd = [], dir = [], split = [];
+    t.forEach((_, i) => {
+      const each = WIND_MODELS.map(m => blendWind([[at("speed", lo, m, i), at("direction", lo, m, i), 1 - up], [at("speed", hi, m, i), at("direction", hi, m, i), up]])).filter(Boolean);
+      const w = blendWind(each.map(e => [e.spd, e.dir, 1]));
+      spd.push(w ? w.spd : null); dir.push(w ? w.dir : null);
+      split.push(each.length > 1 && Math.cos((each[0].dir - each[1].dir) * RAD) < Math.SQRT1_2);
+    });
+    windState[loc.id] = {t, snow:hh.snowfall_gfs_seamless, temp:hh.temperature_2m_gfs_seamless, spd, dir, split, days, savedAt:res.savedAt,
+      dayOf:ms => days.indexOf(nwsDayFmt.format(new Date(ms)))};
     renderWind(loc);
-  }
+  });
   refreshDetail(openId);
   return res.savedAt ? "saved" : true;
 }
@@ -1867,7 +2053,7 @@ const hourLbl = hr => hr === 12 ? "12p" : hr < 12 ? hr + "a" : (hr - 12) + "p";
 
 // Hourly chart: observed SNOTEL depth left of "now", forecast right. Bars = NWS hourly (NBM if NWS
 // is down) with a faint min–max band of NWS/NBM/ECMWF/GFS/HRRR; HRRR as a thin line; temperature
-// on its own scale; 700 mb wind arrows along the top.
+// on its own scale; ridgetop wind arrows along the top.
 function hourlyChart(loc, hours, width = 320) {
   const h = hrState[loc.id], nws = nwsOk(loc) ? nwsState[loc.id] : null;
   if (!h && !nws) return `<div class="hnote">${hourlyErr ? "Hourly forecast unavailable · " + esc(hourlyErr.message) : "Loading the hourly forecast…"}</div>`;
@@ -1902,7 +2088,7 @@ function hourlyChart(loc, hours, width = 320) {
     if (hr % lblStep === 0) out.push(`<text x="${f(x(t))}" y="${Y1 + 12}" text-anchor="middle"${hr === 0 ? ' style="fill:var(--muted);font-weight:700"' : ""}>${hr === 0 ? wdayFmt.format(new Date(t)) : hourLbl(hr)}</text>`);
     if (wd && hr % arrStep === 0) {
       const j = wd.t.indexOf(t), sp = j >= 0 ? wd.spd[j] : null, dir = j >= 0 ? wd.dir[j] : null;
-      if (sp != null && dir != null) out.push(`<path d="M0,5V-5M-3,-2L0,-5L3,-2" transform="translate(${f(x(t))},9) rotate(${Math.round(dir + 180)})" fill="none" stroke="${sp >= 30 ? "var(--warn)" : sp >= 15 ? "#cbd5e1" : "#5d6b96"}" stroke-width="1.4" stroke-linecap="round"><title>${dir16(dir)} ${Math.round(sp)} mph at 700 mb</title></path>`);
+      if (sp != null && dir != null) out.push(`<path d="M0,5V-5M-3,-2L0,-5L3,-2" transform="translate(${f(x(t))},9) rotate(${Math.round(dir + 180)})" fill="none" stroke="${sp >= 30 ? "var(--warn)" : sp >= 15 ? "#cbd5e1" : "#5d6b96"}" stroke-width="1.4" stroke-linecap="round"><title>${dir16(dir)} ${Math.round(sp)} mph at ridgetop</title></path>`);
     }
   }
   // Observed depth (left of now) on its own scale.
@@ -2365,7 +2551,7 @@ const fmtClock = ms => new Date(ms).toLocaleTimeString("en-US", {timeZone:TZ, ho
 // can't be rate-limited; the page is readable before any third-party request is even sent.
 async function loadSnapshot() {
   try {
-    snapshot = await getJSON(`live.json?t=${Date.now()}`, LOCAL_TIMEOUT);   // ~25 KB gzipped from our own origin
+    snapshot = await getJSON(`live.json?t=${Date.now()}`, LOCAL_TIMEOUT);   // ~135 KB gzipped from our own origin
   } catch (e) { console.warn("live.json unavailable:", e.message); snapshot = null; return false; }
   const note = {savedAt:0};   // savedAt 0 = render without the yellow note
   if (snapshot.snotel && !liveArrived.has("snotel")) {
@@ -2420,7 +2606,8 @@ async function loadAll(force = false) {
   // Summit Open-Meteo stays off until that section is opened — friends refresh a lot.
   jobs.push(...core.map(loc => loadNws(loc)));
   // A snapshot without the hourly section (older live.json) still needs the live hourly call.
-  if (!fresh) jobs.push(loadForecasts(core), loadWind(core));
+  if (!fresh) jobs.push(loadForecasts(core));
+  if (!fresh || core.some(l => !windState[l.id])) jobs.push(loadWind(core));
   if (!fresh || !(snapshot && snapshot.hourly)) jobs.push(loadHourly(core));
   if (regionOpen.summit || summitWanted || favs.some(id => isSummit(byId(id)))) jobs.push(ensureSummitData(force));
   let done = 0;
