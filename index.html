@@ -243,6 +243,7 @@ details.models td.na{color:var(--dim);font-weight:400}
 .wind .ph td{padding:5px 4px 5px 0;border-top:1px solid #ffffff12}
 .wind .ph th,.wind .ph td:not(:first-child){white-space:nowrap}
 .wind .ph small{color:var(--muted)}
+@media(max-width:374px){.wind .ph small{display:none}}
 .wind .ph td:last-child,.wind .ph th:last-child{text-align:right;padding-right:0}
 .wind .xc{display:block;margin-top:4px;font-size:12px;color:var(--muted)}
 .wind .err{color:var(--muted)}
@@ -1812,7 +1813,7 @@ function renderWind(loc) {
     else if (past && past.level) { win = []; kind = "past"; }
   }
   const s = kind === "past" ? past : driftStats(win);
-  const label = `<div class="l"><span>Snow pockets · <b>estimate</b></span>${s ? driftChip(s.level) : ""}</div>`;
+  const label = `<div class="l"><span>Snow pockets · <b title="Estimate">est.</b></span>${s ? driftChip(s.level) : ""}</div>`;
   const stormWhen = storm && rangeLabel(h.days, h.dayOf(storm.a - HOUR), h.dayOf(storm.stormEnd - HOUR));
   const src = nwsOk(loc) ? "NWS" : "GFS";
   const phases = driftPhases(win), turns = s && s.level ? driftTurns(phases, s.steady) : [], dirs = turns.length > 1 ? [turns[0].s.dir, turns[turns.length - 1].s.dir] : turns.length ? [turns[0].s.dir] : s ? [s.dir] : [];
