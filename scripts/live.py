@@ -5,10 +5,12 @@ The browser renders from this file first (same-origin, fast, never rate-limited)
 tries the live APIs. Phones on carrier NAT share one public IP with thousands of users, so
 Open-Meteo's per-IP limits and NRCS's firewall can both fail for them; this keeps the page usable.
 URLs here must match the ones in index.html so the page can parse the snapshot with the same code.
-nws[id] is a slim api.weather.gov gridpoint (snowfallAmount only) for the headline Next totals.
+nws[id] is a slim api.weather.gov gridpoint: snowfallAmount for the headline Next totals, plus hourly
+wind and gusts for the snow-pocket estimate.
 """
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -46,6 +48,45 @@ def get(url, tries=3, headers=None):
 def awdb(ms):
     # AWDB wants Pacific Standard Time (UTC-8, no DST), formatted "YYYY-MM-DD HH:00".
     return (datetime.fromtimestamp(ms / 1000, timezone.utc) - timedelta(hours=8)).strftime("%Y-%m-%d %H:00")
+
+
+def nws_wind(gp):
+    """Sustained wind and gusts as whole mph per hour from t0 (ms). Same shape as nwsWind() in index.html."""
+    hour, rows = 3600, []
+    for key, field in (("spd", gp.get("windSpeed")), ("gust", gp.get("windGust"))):
+        if not field or "km_h" not in (field.get("uom") or ""):
+            continue
+        for r in field.get("values") or []:
+            iso, _, dur = r["validTime"].partition("/")
+            m = re.fullmatch(r"P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?", dur)
+            if r.get("value") is None or not m:
+                continue
+            d, h, mi = (int(x or 0) for x in m.groups())
+            a = int(datetime.fromisoformat(iso).timestamp())
+            rows.append((key, a, a + d * 86400 + h * hour + mi * 60, round(r["value"] * 0.62137)))
+    if not rows:
+        return None
+    t0 = min(r[1] for r in rows) // hour * hour
+    n = -(-(max(r[2] for r in rows) - t0) // hour)
+    out = {"t0": t0 * 1000, "spd": [None] * n, "gust": [None] * n}
+    for key, a, b, v in rows:
+        for i in range((a - t0) // hour, -(-(b - t0) // hour)):
+            out[key][i] = v
+    return out
+
+
+def slim_wind(rec, m):
+    """Drop the pressure level the page won't use for this elevation (ridgeLevels() in index.html) and round."""
+    drop = "_600hPa" if m * 3.2808 + 1000 < 9900 else "_850hPa"
+    hourly = {}
+    for k, v in rec["hourly"].items():
+        if drop in k or k in ("snowfall_ecmwf_ifs025", "temperature_2m_ecmwf_ifs025"):
+            continue
+        if k != "time" and not k.startswith("snowfall"):
+            step = 5 if "direction" in k else 1
+            v = [None if x is None else round(x / step) * step for x in v]
+        hourly[k] = v
+    return {"utc_offset_seconds": rec.get("utc_offset_seconds", 0), "hourly": hourly}
 
 
 def main():
@@ -110,6 +151,7 @@ def main():
                 "gridX": pr.get("gridX"),
                 "gridY": pr.get("gridY"),
                 "snowfallAmount": sa,
+                "wind": nws_wind(gp),
             }
         except Exception as e:
             out["errors"].append(f"nws {pid}: {type(e).__name__}: {e}")
@@ -119,12 +161,13 @@ def main():
         url = ("https://api.open-meteo.com/v1/forecast"
                f"?latitude={','.join(str(p[1]) for p in POINTS)}&longitude={','.join(str(p[2]) for p in POINTS)}"
                f"&elevation={','.join(str(p[3]) for p in POINTS)}"
-               "&hourly=snowfall,wind_speed_700hPa,wind_direction_700hPa&past_days=3&forecast_days=10"
-               "&timezone=America%2FDenver&wind_speed_unit=mph&precipitation_unit=inch")
+               "&hourly=snowfall,temperature_2m,wind_speed_850hPa,wind_direction_850hPa,wind_speed_700hPa,wind_direction_700hPa,"
+               "wind_speed_600hPa,wind_direction_600hPa&models=gfs_seamless,ecmwf_ifs025&past_days=3&forecast_days=7"
+               "&timezone=America%2FDenver&wind_speed_unit=mph&precipitation_unit=inch&temperature_unit=fahrenheit")
         w = get(url)
         if not isinstance(w, list) or len(w) != len(POINTS):
             raise RuntimeError("incomplete wind response")
-        out["wind"] = w
+        out["wind"] = [slim_wind(r, p[3]) for r, p in zip(w, POINTS)]
     except Exception as e:
         out["errors"].append(f"wind: {type(e).__name__}: {e}")
 
