@@ -1,38 +1,31 @@
 {
-  "generated_at": "2026-12-22T17:16:28+00:00",
+  "generated_at": "2026-12-23T16:18:05+00:00",
   "video": {
-    "id": "VqsWSERHyx8",
-    "title": "Mountain Weather Update 12/22, Meteorologist Chris Tomer",
-    "url": "https://www.youtube.com/watch?v=VqsWSERHyx8",
-    "published": "2026-12-22T16:44:34+00:00",
-    "thumbnail": "https://i.ytimg.com/vi/VqsWSERHyx8/hqdefault.jpg"
+    "id": "jCh7svCJTcY",
+    "title": "Mountain Weather Update 12/23, Meteorologist Chris Tomer",
+    "url": "https://www.youtube.com/watch?v=jCh7svCJTcY",
+    "published": "2026-12-23T15:47:06+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/jCh7svCJTcY/hqdefault.jpg"
   },
-  "description": "Powder day UT/WY/CO/NM/BC today with additional snow accumulation and much colder air.  Next storm system 12/24-12/26.  Then an atmospheric river hits the West Coast 12/29-1/5 (at least) with very heavy snow accumulation.",
+  "description": "Next storm system 12/24-12/26 then confidence is rising on a long-term atmospheric river setup for the West Coast including the Central & Northern Sierra.  15-day snow totals (10:1) could run 100-200 inches at Tahoe resorts.",
   "transcript": {
     "status": "unavailable",
     "source": null,
     "chars": 0,
     "errors": [
-      "youtube-transcript-api: RequestBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=VqsWSERHyx8! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
-      "yt-dlp: RuntimeError: ERROR: [youtube] VqsWSERHyx8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp for how to manually pass cookies. Also see https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies for tips on effectively exporting YouTu"
+      "youtube-transcript-api: RequestBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=jCh7svCJTcY! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
+      "yt-dlp: RuntimeError: ERROR: [youtube] jCh7svCJTcY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp for how to manually pass cookies. Also see https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies for tips on effectively exporting YouTu"
     ]
   },
   "summary": {
     "method": "extractive",
-    "headline": "Powder day UT/WY/CO/NM/BC today with additional snow accumulation and much colder air.",
+    "headline": "Next storm system 12/24-12/26 then confidence is rising on a long-term atmospheric river setup for the West Coast including the Central & Northern Sierra.",
     "storms": [
       {
         "when": "Dec 24–26",
         "start": "2026-12-24",
         "end": "2026-12-26",
-        "text": "Next storm system 12/24-12/26.",
-        "states": []
-      },
-      {
-        "when": "Dec 29–Jan 5",
-        "start": "2026-12-29",
-        "end": "2026-01-05",
-        "text": "Then an atmospheric river hits the West Coast 12/29-1/5 (at least) with very heavy snow accumulation.",
+        "text": "Next storm system 12/24-12/26 then confidence is rising on a long-term atmospheric river setup for the West Coast including the Central & Northern Sierra.",
         "states": []
       }
     ],
