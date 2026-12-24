@@ -1,31 +1,38 @@
 {
-  "generated_at": "2026-12-24T15:16:43+00:00",
+  "generated_at": "2026-12-24T16:18:07+00:00",
   "video": {
-    "id": "jCh7svCJTcY",
-    "title": "Mountain Weather Update 12/23, Meteorologist Chris Tomer",
-    "url": "https://www.youtube.com/watch?v=jCh7svCJTcY",
-    "published": "2026-12-23T15:47:06+00:00",
-    "thumbnail": "https://i.ytimg.com/vi/jCh7svCJTcY/hqdefault.jpg"
+    "id": "BJ-65JxUjAY",
+    "title": "Mountain Weather Update 12/24, Meteorologist Chris Tomer",
+    "url": "https://www.youtube.com/watch?v=BJ-65JxUjAY",
+    "published": "2026-12-24T15:42:23+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/BJ-65JxUjAY/hqdefault.jpg"
   },
-  "description": "Next storm system 12/24-12/26 then confidence is rising on a long-term atmospheric river setup for the West Coast including the Central & Northern Sierra.  15-day snow totals (10:1) could run 100-200 inches at Tahoe resorts.",
+  "description": "Storm system 12/24-12/25 PNW/BC/Central & Northern Rockies followed by another storm system 12/26-12/27.  Then, long-term atmospheric river for the West Coast 12/29-1/8 with significant snow accumulation.",
   "transcript": {
     "status": "unavailable",
     "source": null,
     "chars": 0,
     "errors": [
-      "youtube-transcript-api: VideoUnplayable: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=jCh7svCJTcY! This is most likely caused by: The video is unplayable for the following reason: This content isn’t available. If you are sure that the described cause is not responsible for this error and that a transcript should be retrievable, please create an issue at https://github.com/jdepoix/youtube-transcript-api/is",
-      "yt-dlp: RuntimeError: ERROR: [youtube] jCh7svCJTcY: Video unavailable. This content isn’t available."
+      "youtube-transcript-api: IpBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=BJ-65JxUjAY! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
+      "yt-dlp: RuntimeError: ERROR: [youtube] BJ-65JxUjAY: Failed to extract any player response; please report this issue on https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using yt-dlp -U"
     ]
   },
   "summary": {
     "method": "extractive",
-    "headline": "Next storm system 12/24-12/26 then confidence is rising on a long-term atmospheric river setup for the West Coast including the Central & Northern Sierra.",
+    "headline": "Storm system 12/24-12/25 PNW/BC/Central & Northern Rockies followed by another storm system 12/26-12/27.",
     "storms": [
       {
-        "when": "Dec 24–26",
+        "when": "Dec 24–25",
         "start": "2026-12-24",
-        "end": "2026-12-26",
-        "text": "Next storm system 12/24-12/26 then confidence is rising on a long-term atmospheric river setup for the West Coast including the Central & Northern Sierra.",
+        "end": "2026-12-25",
+        "text": "Storm system 12/24-12/25 PNW/BC/Central & Northern Rockies followed by another storm system 12/26-12/27.",
+        "states": []
+      },
+      {
+        "when": "Dec 29–Jan 8",
+        "start": "2026-12-29",
+        "end": "2026-01-08",
+        "text": "Then, long-term atmospheric river for the West Coast 12/29-1/8 with significant snow accumulation.",
         "states": []
       }
     ],
