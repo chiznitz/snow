@@ -1,26 +1,41 @@
 {
-  "generated_at": "2026-12-25T17:16:23+00:00",
+  "generated_at": "2026-12-26T16:16:12+00:00",
   "video": {
-    "id": "hWma138Y92E",
-    "title": "Mountain Weather Update 12/25, Meteorologist Chris Tomer",
-    "url": "https://www.youtube.com/watch?v=hWma138Y92E",
-    "published": "2026-12-25T16:22:22+00:00",
-    "thumbnail": "https://i.ytimg.com/vi/hWma138Y92E/hqdefault.jpg"
+    "id": "Fd7Z52CX7QQ",
+    "title": "Mountain Weather Update 12/26, Meteorologist Chris Tomer",
+    "url": "https://www.youtube.com/watch?v=Fd7Z52CX7QQ",
+    "published": "2026-12-26T16:03:22+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/Fd7Z52CX7QQ/hqdefault.jpg"
   },
-  "description": "Pipeline of storm systems through first week of January plus atmospheric river contribution.  Major snowfall accumulation.  Benefit for Utah and some benefit for parts of Colorado.",
+  "description": "Major Sierra storm system next 24 hours with AR contribution.  Series of loaded storm systems through 1/8.  Whopper late 12/29-1/1 with continuous heavy rain/snow.  Storm then hits Wasatch, Tetons, NM, and Colorado.",
   "transcript": {
     "status": "unavailable",
     "source": null,
     "chars": 0,
     "errors": [
-      "youtube-transcript-api: RequestBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=hWma138Y92E! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
-      "yt-dlp: RuntimeError: ERROR: [youtube] hWma138Y92E: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp for how to manually pass cookies. Also see https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies for tips on effectively exporting YouTu"
+      "youtube-transcript-api: RequestBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=Fd7Z52CX7QQ! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
+      "yt-dlp: RuntimeError: ERROR: [youtube] Fd7Z52CX7QQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp for how to manually pass cookies. Also see https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies for tips on effectively exporting YouTu"
     ]
   },
   "summary": {
     "method": "extractive",
-    "headline": "Pipeline of storm systems through first week of January plus atmospheric river contribution.",
-    "storms": [],
+    "headline": "Major Sierra storm system next 24 hours with AR contribution.",
+    "storms": [
+      {
+        "when": "Jan 8",
+        "start": "2026-01-08",
+        "end": "2026-01-08",
+        "text": "Series of loaded storm systems through 1/8.",
+        "states": []
+      },
+      {
+        "when": "Dec 29–Jan 1",
+        "start": "2026-12-29",
+        "end": "2026-01-01",
+        "text": "Whopper late 12/29-1/1 with continuous heavy rain/snow.",
+        "states": []
+      }
+    ],
     "amounts": [],
     "snow_levels": [],
     "confidence": null,
