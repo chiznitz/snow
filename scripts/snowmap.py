@@ -59,6 +59,14 @@ POINTS = [
     ("hyder", 56.174, -130.48, 1660),
 ]
 
+# Canadian spots (ca:true in index.html). Kept apart from POINTS because NWS, NBM and HRRR must not be used
+# for them: live.py asks for ECMWF and GFS only, conditions.py uses Avalanche Canada, and the map skips them.
+CA_POINTS = [
+    ("boulder", 51.0055, -118.3400, 1900), ("frisby", 51.1320, -118.2867, 1950),
+    ("eaglepass", 51.0870, -118.5540, 1850), ("keystonestd", 51.4231, -118.2878, 2000),
+    ("sale", 51.1503, -118.1265, 1950),
+]
+
 BATCH = 100
 # A 100-point batch counts as ~107 calls; the free tier allows 600 calls/minute.
 MIN_GAP_S = 12

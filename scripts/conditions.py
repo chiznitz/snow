@@ -6,6 +6,7 @@
 - Avalanche: api.avalanche.org map-layer polygons locate each spot's zone (point in polygon, so
   it follows CAIC's switch from the early-season statewide zone to regional zones); the latest
   product for that zone is stored once per zone. Early season is reported as "no forecast yet".
+  Canadian spots (CA_POINTS) use Avalanche Canada's forecast for the point, stored in the same shape.
 Text is the forecasters' own words, lightly cleaned; nothing is paraphrased.
 """
 import html
@@ -19,7 +20,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from snowmap import POINTS  # noqa: E402  (same spot list as the map)
+from snowmap import CA_POINTS, POINTS  # noqa: E402  (same spot list as the map)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "conditions.json")
@@ -216,6 +217,68 @@ def avalanche(errors):
     return {"spots": spots, "zones": zones, "map_url": "https://avalanche.org/"}
 
 
+AVCAN_LEVEL = {"low": 1, "moderate": 2, "considerable": 3, "high": 4, "extreme": 5}
+AVCAN_BAND = {"alp": "upper", "tln": "middle", "btl": "lower"}
+AVCAN_ASPECT = {"n": "north", "ne": "northeast", "e": "east", "se": "southeast", "s": "south", "sw": "southwest", "w": "west", "nw": "northwest"}
+
+
+def avcan_product(j):
+    """An Avalanche Canada point forecast in the shape avalanche() stores: alpine/treeline/below = upper/middle/lower."""
+    r = j["report"]
+    danger = []
+    for day, d in zip(("current", "tomorrow"), r.get("dangerRatings") or []):
+        row = {"valid_day": day}
+        for k, band in AVCAN_BAND.items():
+            row[band] = AVCAN_LEVEL.get((((d.get("ratings") or {}).get(k) or {}).get("rating") or {}).get("value"), 0)
+        danger.append(row)
+    problems = []
+    for p in r.get("problems") or []:
+        data = p.get("data") or {}
+        size = data.get("expectedSize") or {}
+        spots = [x.split("_") for x in data.get("aspectElevations") or []]
+        order = list(AVCAN_ASPECT)
+        problems.append({
+            "name": p["type"]["display"],
+            "likelihood": " to ".join(reversed(((data.get("likelihood") or {}).get("value") or "").split("_"))),
+            "size": [size[k] for k in ("min", "max") if size.get(k)],
+            "aspects_elevations": [f"{AVCAN_ASPECT[a]} {AVCAN_BAND[b]}" for a, b in sorted(spots, key=lambda x: order.index(x[0]))],
+            "discussion": html_text(p.get("comment")),
+        })
+    text = {s["type"]["value"]: html_text(s.get("content")) for s in r.get("summaries") or []}
+    expires = r.get("validUntil")
+    expired = bool(expires) and datetime.fromisoformat(expires.replace("Z", "+00:00")) < datetime.now(timezone.utc)
+    return {
+        "id": r.get("id"), "type": "forecast", "published": r["dateIssued"], "expires": expires, "expired": expired,
+        "author": None, "danger": danger, "has_rating": not expired and any(d[b] for d in danger for b in AVCAN_BAND.values()),
+        "problems": problems, "bottom_line": html_text(r.get("highlights")),
+        "hazard_discussion": text.get("avalanche-summary", []) + text.get("snowpack-summary", []),
+        "weather_discussion": text.get("weather-summary", []), "announcement": [], "url": j.get("url"),
+    }
+
+
+def avalanche_canada(avy, old, errors):
+    """Add the Canadian spots to avy in place. A spot that fails keeps the zone it had last run."""
+    fresh = set()
+    for pid, lat, lon, _ in CA_POINTS:
+        try:
+            j = get(f"https://api.avalanche.ca/forecasts/en/products/point?lat={lat}&long={lon}")
+            zid = "avcan-" + j["area"]["id"][:12]
+            if zid not in fresh:
+                avy["zones"][zid] = {
+                    "zone_id": zid, "zone_name": "Revelstoke area", "center_id": "Avalanche Canada", "center_name": "Avalanche Canada",
+                    "center_url": "https://avalanche.ca/", "zone_url": "https://avalanche.ca/en/map", "travel_advice": None,
+                    "product": avcan_product(j),
+                }
+                fresh.add(zid)
+            avy["spots"][pid] = zid
+        except Exception as e:
+            errors.append(f"avalanche canada {pid}: {type(e).__name__}: {e}")
+            zid = (old.get("spots") or {}).get(pid)
+            if zid and zid in (old.get("zones") or {}):
+                avy["zones"].setdefault(zid, old["zones"][zid])
+                avy["spots"][pid] = zid
+
+
 def main():
     errors = []
     out = {"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
@@ -227,10 +290,6 @@ def main():
         out["avalanche"] = avalanche(errors)
     except Exception as e:
         errors.append(f"avalanche: {type(e).__name__}: {e}")
-    out["errors"] = errors
-    for err in errors:
-        print(err, file=sys.stderr)
-
     old = {}
     if os.path.exists(OUT):
         try:
@@ -242,6 +301,11 @@ def main():
     for key in ("nws", "avalanche"):
         if key not in out and key in old:
             out[key] = old[key]
+    if "avalanche" in out:
+        avalanche_canada(out["avalanche"], old.get("avalanche") or {}, errors)
+    out["errors"] = errors
+    for err in errors:
+        print(err, file=sys.stderr)
     cmp_old, cmp_new = dict(old), dict(out)
     cmp_old.pop("generated_at", None)
     cmp_new.pop("generated_at", None)

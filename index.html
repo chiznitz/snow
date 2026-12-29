@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Durango Snow</title>
-<meta name="description" content="Live SNOTEL snowpack and elevation-adjusted snow forecasts for the San Juans, Summit County and Vail, northern Colorado, Wyoming, Utah and Idaho.">
+<meta name="description" content="Live SNOTEL snowpack and elevation-adjusted snow forecasts for the San Juans, Summit County and Vail, northern Colorado, Wyoming, Utah, Idaho and Revelstoke, BC.">
 <meta name="theme-color" content="#0a1024">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
@@ -169,6 +169,7 @@ h2.sec small{text-transform:none;letter-spacing:0;font-weight:400;color:var(--di
 #glance-body>tr.rg .chev{display:inline-block;width:12px;color:var(--dim);transition:transform .15s}
 #glance-body>tr.rg.shut .chev{transform:rotate(-90deg)}
 #glance-body>tr.rg .cnt{margin-left:6px;color:var(--dim);font-weight:600;letter-spacing:0}
+#glance-body>tr.rg .rsrc{margin-left:8px;color:var(--warn);font-size:10.5px;font-weight:600;letter-spacing:0;text-transform:none;white-space:nowrap}
 #glance-body>tr.rg[data-r="summit"]>td{padding-top:18px;border-top:2px solid #4a5a8a}
 #glance-body>tr.rg[data-r="favs"]>td{color:#facc15}
 /* The star sits over the end of the note line, so the name keeps its full width. */
@@ -405,6 +406,8 @@ footer .ask{color:var(--muted);margin-top:4px}
     Days the NWS does not cover (usually 8–14) use NBM, or ECMWF if NBM does not reach that far — labeled on the cell.
     If the NWS grid is unavailable the cell falls back to NBM and says so in its tooltip (yellow outline).
     The small range under each total is NWS, NBM, ECMWF, GFS and HRRR (HRRR to ~48h). Zeros are blank.
+    Revelstoke, BC is outside NWS coverage: its totals are the average of ECMWF and GFS, and its snow depth comes from
+    weather stations published by <a href="https://avalanche.ca/weather/stations" rel="noopener">Avalanche Canada</a>.
     Daily video summary from <a href="https://www.youtube.com/@TheChristomer" rel="noopener">Chris Tomer</a>.
     Snow and rain in inches, temperatures in °F.
     <div class="ask"><a href="contact/">Contact</a> · <a href="accuracy/">Accuracy</a></div>
@@ -422,6 +425,7 @@ const REGIONS = [
   {id:"ut", name:"Utah", sub:"Bear River Range"},
   {id:"id", name:"Idaho", sub:"West Central Mtns · McCall"},
   {id:"seak", name:"Southeast Alaska", sub:"Hyder · Salmon Glacier"},
+  {id:"revy", name:"Revelstoke, BC", sub:"Monashees · Selkirks", src:"ECMWF + GFS, not NWS"},
 ];
 // lat/lon is the station (or peak) on the map and in SNOTEL metadata.
 // fcLat/fcLon, when set, is the NWS + Open-Meteo lookup so the grid cell matches loc.ft.
@@ -468,10 +472,19 @@ const LOCATIONS = [
   {id:"keystone", region:"summit", name:"Keystone", note:"Ski area · Outback / Bergman · forecast only", ft:12400, lat:39.5580, lon:-105.9180, fcLat:39.5297, fcLon:-105.8813},
   {id:"abasin", region:"summit", name:"Arapahoe Basin", note:"Ski area · Zuma / East Wall · forecast only", ft:12450, lat:39.6360, lon:-105.8720, fcLat:39.6360, fcLon:-105.8512},
   {id:"hyder", region:"seak", name:"Hyder / Salmon Glacier", note:"BC border · forecast only", ft:5446, m:1660, lat:56.174, lon:-130.48},
+  // Revelstoke, BC. ca:true = outside the NWS, NBM and HRRR areas, so ECMWF and GFS only. Points sit in the riding
+  // area at the listed height. stn = Avalanche Canada weather stations in order of preference (STATIONS in live.py).
+  {id:"boulder", region:"revy", ca:true, stn:[165, 93, 34], name:"Boulder Mountain", note:"Treeline · W of Revelstoke", ft:6233, lat:51.0055, lon:-118.3400},
+  {id:"frisby", region:"revy", ca:true, stn:[165, 93, 34], name:"Frisby Ridge", note:"Treeline · NW of Revelstoke", ft:6397, lat:51.1320, lon:-118.2867},
+  {id:"eaglepass", region:"revy", ca:true, stn:[165, 93, 34], name:"Eagle Pass", note:"Treeline · Malakwa", ft:6069, lat:51.0870, lon:-118.5540},
+  {id:"keystonestd", region:"revy", ca:true, stn:[165, 93, 34], name:"Keystone Standard", note:"Treeline · Hwy 23 N", ft:6561, lat:51.4231, lon:-118.2878},
+  {id:"sale", region:"revy", ca:true, stn:[165, 93, 34], name:"Sale Mountain", note:"Treeline · NE of Revelstoke", ft:6397, lat:51.1503, lon:-118.1265},
 ].map(l => ({...l, m: l.m || Math.round(l.ft * 0.3048)}));
-const isSummit = loc => loc.region === "summit";
-const coreLocs = () => LOCATIONS.filter(l => !isSummit(l));
-const summitLocs = () => LOCATIONS.filter(isSummit);
+// Regions whose live calls wait until the section (or one of its spots) is opened.
+const LAZY = ["summit", "revy"];
+const isLazy = loc => LAZY.includes(loc.region);
+const coreLocs = () => LOCATIONS.filter(l => !isLazy(l));
+const usLocs = () => LOCATIONS.filter(l => !l.ca), caLocs = () => LOCATIONS.filter(l => l.ca);
 const fcLat = loc => loc.fcLat != null ? loc.fcLat : loc.lat;
 const fcLon = loc => loc.fcLon != null ? loc.fcLon : loc.lon;
 const locTitle = loc => loc.tag ? `${loc.name} (${loc.tag})` : loc.name;
@@ -603,14 +616,14 @@ function errorBox(title, err, retryFn) {
 const ftLabel = loc => `${loc.ft.toLocaleString()} ft`;
 
 const cardHTML = loc => `<section class="card" id="loc-${loc.id}">
-  <div class="top"><div><h3>${esc(locTitle(loc))}</h3><div class="sub">${ftLabel(loc)} · ${esc(loc.note)}</div></div><span class="badge">${loc.triplet ? "SNOTEL " + esc(loc.triplet.split(":")[0]) : "Forecast only"}</span>${favBtn(loc, true)}</div>
+  <div class="top"><div><h3>${esc(locTitle(loc))}</h3><div class="sub">${ftLabel(loc)} · ${esc(loc.note)}</div></div><span class="badge">${loc.ca ? "ECMWF + GFS" : loc.triplet ? "SNOTEL " + esc(loc.triplet.split(":")[0]) : "Forecast only"}</span>${favBtn(loc, true)}</div>
   <div class="cols"><div class="col">
-    <div class="panel dwin" id="fc-${loc.id}"><div class="ptitle">Forecast <span>NWS forecast</span></div><div class="wins" role="group" aria-label="Window"></div><div class="tline"></div><div class="hchart"></div><div class="agree"></div><div class="body"></div></div>
+    <div class="panel dwin" id="fc-${loc.id}"><div class="ptitle">Forecast <span>${loc.ca ? "ECMWF + GFS average" : "NWS forecast"}</span></div><div class="wins" role="group" aria-label="Window"></div><div class="tline"></div><div class="hchart"></div><div class="agree"></div><div class="body"></div></div>
   </div><div class="col">
-    ${loc.triplet ? `<div class="panel" id="sn-${loc.id}"><div class="ptitle">Snowpack <span>${loc.snotelName ? `${esc(loc.snotelName)} SNOTEL · ${loc.snotelFt.toLocaleString()} ft` : "NRCS SNOTEL · hourly"}</span></div><div class="body"></div></div>` : ""}
+    ${loc.triplet ? `<div class="panel" id="sn-${loc.id}"><div class="ptitle">Snowpack <span>${loc.snotelName ? `${esc(loc.snotelName)} SNOTEL · ${loc.snotelFt.toLocaleString()} ft` : "NRCS SNOTEL · hourly"}</span></div><div class="body"></div></div>` : loc.stn ? `<div class="panel" id="sn-${loc.id}"><div class="ptitle">Snowpack <span>Avalanche Canada station</span></div><div class="body"></div></div>` : ""}
     <div class="panel" id="more-${loc.id}">
       <div class="wind" id="wind-${loc.id}"><div class="skel" style="height:58px"></div></div>
-      <details class="x" id="nws-${loc.id}"><summary><span class="t">NWS forecast discussion</span><span class="s">loading…</span></summary><div class="xb"></div></details>
+      ${loc.ca ? "" : `<details class="x" id="nws-${loc.id}"><summary><span class="t">NWS forecast discussion</span><span class="s">loading…</span></summary><div class="xb"></div></details>`}
       <details class="x" id="avy-${loc.id}"><summary><span class="t">Avalanche forecast</span><span class="s">loading…</span></summary><div class="xb"></div></details>
     </div>
   </div></div>
@@ -625,12 +638,12 @@ function buildPage() {
     const locs = LOCATIONS.filter(l => l.region === r.id);
     if (!locs.length) continue;
     const open = !!regionOpen[r.id];
-    glance.insertAdjacentHTML("beforeend", `<tr class="rg${open ? "" : " shut"}" id="r-${r.id}" data-r="${r.id}" aria-expanded="${open}"><td class="st"><span class="chev">▾</span>${esc(r.name)}<span class="cnt">${locs.length}</span></td><td colspan="10"></td></tr>`);
+    glance.insertAdjacentHTML("beforeend", `<tr class="rg${open ? "" : " shut"}" id="r-${r.id}" data-r="${r.id}" aria-expanded="${open}"><td class="st"><span class="chev">▾</span>${esc(r.name)}<span class="cnt">${locs.length}</span>${r.src ? `<span class="rsrc">${esc(r.src)}</span>` : ""}</td><td colspan="10"></td></tr>`);
     for (const loc of locs) {
-      const na = loc.triplet ? "…" : "—";
+      const na = hasDepth(loc) ? "…" : "—";
       glance.insertAdjacentHTML("beforeend", `<tr class="loc${open ? "" : " off"}" data-id="${loc.id}" data-r="${r.id}" data-home="${r.id}"><td class="st">${favBtn(loc)}${esc(locTitle(loc))}<small>${esc(locRowNote(loc))}</small></td>`
-        + `<td data-c="depth" class="${loc.triplet ? "" : "na"}">${na}</td>`
-        + PAST_COLS.map((c, i) => `<td data-c="${c}" class="pa${i === 0 ? " sep" : ""}${loc.triplet ? "" : " na"}">${na}</td>`).join("")
+        + `<td data-c="depth" class="${hasDepth(loc) ? "" : "na"}">${na}</td>`
+        + PAST_COLS.map((c, i) => `<td data-c="${c}" class="pa${i === 0 ? " sep" : ""}${hasDepth(loc) ? "" : " na"}">${na}</td>`).join("")
         + NEXT_COLS.map((c, i) => `<td data-c="${c}" class="dc nx${i === 0 ? " sep" : ""}"><i class="x">…</i></td>`).join("") + `</tr>`
         + `<tr class="det" data-id="${loc.id}" hidden><td colspan="11">${cardHTML(loc)}</td></tr>`);
     }
@@ -699,7 +712,7 @@ function setRegion(id, open) {
   for (const tr of document.querySelectorAll(`#glance-body tr.loc[data-r="${id}"]`)) tr.classList.toggle("off", !open);
   if (open) { const first = LOCATIONS.find(l => l.region === id); if (first) { try { mapFollow(first); } catch (e) { console.error(e); } } }
   if (!open && openId) { const o = document.querySelector(`#glance-body tr.loc[data-id="${openId}"]`); if (o && o.dataset.r === id) collapseRow(); }
-  if (open && id === "summit") ensureSummitData();
+  if (open && LAZY.includes(id)) ensureRegionData(id);
 }
 
 // Order the table: My spots first, then each region without its starred rows. Rows move rather than
@@ -740,7 +753,7 @@ function toggleFav(id) {
   for (const b of document.querySelectorAll(`button.fav[data-fav="${id}"]`)) b.outerHTML = favBtn(loc, b.classList.contains("big"));
   if (i < 0 && !regionOpen.favs) setRegion("favs", true);
   arrangeRows();
-  if (i < 0 && isSummit(loc)) ensureSummitData();
+  if (i < 0 && isLazy(loc)) ensureRegionData(loc.region);
 }
 
 let openId = null, detWin = "d3";
@@ -752,7 +765,7 @@ function expandRow(id, {scroll = false, toggle = false} = {}) {
   if (toggle && openId === id) { collapseRow(); return; }
   if (openId && openId !== id) collapseRow(false);
   if (!regionOpen[tr.dataset.r]) setRegion(tr.dataset.r, true);
-  if (isSummit(loc)) ensureSummitData();
+  if (isLazy(loc)) ensureRegionData(loc.region);
   det.hidden = false; tr.classList.add("open");
   openId = id; detWin = SORT_WIN[glanceSort.col] || "d3";
   refreshDetail(id);
@@ -801,7 +814,7 @@ function wireGlanceSort() {
     else { glanceSort.col = k; glanceSort.desc = true; }
     try { localStorage.setItem("snowSort", JSON.stringify(glanceSort)); } catch (_) {}
     applyGlanceSort();
-    if (glanceSort.col !== "loc") ensureSummitData();
+    if (glanceSort.col !== "loc") for (const id of LAZY) ensureRegionData(id);
   });
   applyGlanceSort();
 }
@@ -952,6 +965,52 @@ function renderSnotel(st, rec, saved, retry) {
   refreshDetail(st.id);
 }
 
+/* ---------------- Snow depth in Canada (Avalanche Canada stations, from live.json) ---------------- */
+
+const hasDepth = loc => !!(loc.triplet || loc.stn);
+function milesFrom(loc, s) {
+  const r = Math.PI / 180, dy = (s.lat - loc.lat) * 69.05, dx = (s.lon - loc.lon) * 69.17 * Math.cos(loc.lat * r);
+  return {mi:Math.round(Math.hypot(dx, dy)), dir:dir16(Math.atan2(dx, dy) / r)};
+}
+// Uses the first station in loc.stn with a reading in the last 12 h, else whichever reported last.
+function applyStations() {
+  const all = (snapshot && snapshot.stations) || {}, now = Date.now();
+  for (const loc of LOCATIONS.filter(l => l.stn)) {
+    const list = loc.stn.map(id => all[id]).filter(s => s && s.series && s.series.length), last = s => s.series[s.series.length - 1][0];
+    const st = list.find(s => now - last(s) < 12 * HOUR) || [...list].sort((a, b) => last(b) - last(a))[0];
+    const body = panelBody("sn", loc);
+    try {
+      if (!st) throw new Error("No recent readings from the Avalanche Canada stations.");
+      renderStation(loc, st, list.filter(s => s !== st));
+    } catch (e) {
+      delete snotelState[loc.id];
+      for (const c of ["depth", ...PAST_COLS]) setCell(loc.id, c, "—", "na");
+      body.innerHTML = `<p class="hnote">${esc(e.message)} See <a href="https://avalanche.ca/weather/stations" target="_blank" rel="noopener" style="color:var(--ice)">avalanche.ca stations ↗</a>.</p>`;
+    }
+  }
+}
+function renderStation(loc, st, others) {
+  const now = Date.now(), depth = st.series.map(([t, v]) => ({t, v})), dl = depth[depth.length - 1], stale = now - dl.t > 6 * HOUR;
+  // Whole inches, like SNOTEL.
+  const [d24, d48, d72, d168] = [24, 48, 72, 168].map(h => { const v = changeOver(depth, h); return v == null ? null : Math.round(v) || 0; });
+  snotelState[loc.id] = {name:st.name, depth:dl.v, d24, d48, d72, d168, series:depth};
+  const at = milesFrom(loc, st), where = `${st.name} station, ${st.ft.toLocaleString()} ft, ${at.mi} mi ${at.dir} of here`;
+  setCell(loc.id, "depth", `<span title="${esc(where)}">${Math.round(dl.v)}"</span><small>${esc(st.name.split(" ").pop())}</small>`, "", dl.v >= 0.5 ? `color:${snowColor(dl.v)}` : "", dl.v);
+  [d24, d48, d72, d168].forEach((v, i) => setCell(loc.id, PAST_COLS[i], v == null ? "—" : `<span title="Net change in snow depth at ${esc(where)}">${fmtDelta(v)}</span>`, v == null ? "na" : deltaCls(v), "", v));
+  const t = document.querySelector(`#sn-${loc.id} .ptitle span`);
+  if (t) t.textContent = `${st.name} station · ${st.ft.toLocaleString()} ft`;
+  const chg = (l, v) => `<span>${l} <b class="${deltaCls(v)}">${fmtDelta(v)}</b></span>`;
+  const also = others.map(s => `${esc(s.name)} <b>${Math.round(s.series[s.series.length - 1][1])}"</b> at ${s.ft.toLocaleString()} ft`).join(" · ");
+  panelBody("sn", loc).innerHTML = `
+    <div class="snow1"><div class="stat" style="padding:0;background:none"><div class="l">Snow depth</div><div class="v" style="color:${snowColor(dl.v)}">${Math.round(dl.v)}<small>"</small></div>
+      <div class="chg">${chg("24h", d24)}${chg("7d", d168)}</div></div>
+      <div class="swe">Measured ${at.mi} mi ${at.dir} of here, so treat it as a regional reference.</div></div>
+    <div class="spark"><div class="row"><span>Depth · last 7 days</span><span>${Math.round(dl.v)}" now</span></div>${sparkline(depth, dl.t, "sg-" + loc.id, 168)}<div class="row"><span>7d ago</span><span>${esc(wdayFmt.format(new Date(dl.t - 84 * HOUR)))}</span><span>now</span></div></div>
+    ${also ? `<div class="asof">Also: ${also}</div>` : ""}
+    <div class="asof">${stale ? "⚠ Stale · " : ""}Last reading ${mtTime(dl.t)} MT · via Avalanche Canada</div>`;
+  refreshDetail(loc.id);
+}
+
 /* ---------------- Forecast ---------------- */
 
 const UNIT_TO_IN = {inch:1, in:1, cm:1/2.54, mm:1/25.4};
@@ -975,6 +1034,10 @@ function rangeLabel(time, a, b) {
 
 const MODELS = [["ncep_nbm_conus","NBM"],["ecmwf_ifs025","ECMWF"],["gfs_seamless","GFS"]];
 const SHORT_MODELS = [["ncep_hrrr_conus","HRRR"]];
+// GFS here is gfs_global: near the border gfs_seamless quietly swaps in HRRR for the first two days.
+const CA_MODELS = [["ecmwf_ifs025","ECMWF"],["gfs_global","GFS"]];
+const modelsOf = loc => loc.ca ? CA_MODELS : MODELS, shortOf = loc => loc.ca ? [] : SHORT_MODELS;
+const modelKeys = loc => [...modelsOf(loc), ...shortOf(loc)].map(m => m[0]).join(",");   // a batch never mixes US and Canadian spots
 const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
 /* ---------------- NWS gridpoint snowfall (headline Next totals) ---------------- */
@@ -1145,8 +1208,8 @@ function agreement(st) {
   const agree = st.list.filter(x => Math.abs(x.total - M) <= tol);
   const hi = st.list.filter(x => x.total > M + tol), lo = st.list.filter(x => x.total < M - tol);
   const names = xs => xs.map(x => x.name).join(", ");
-  if (!hi.length && !lo.length) return `<b>All ${st.list.length} models agree</b> (${esc(fmtIn(st.lo) === fmtIn(st.hi) ? fmtIn(st.lo) : `${fmtIn(st.lo)}–${fmtIn(st.hi)}`)}")`;
-  const head = st.source === "nws" ? "NWS" : st.source === "nbm" ? "NBM" : "headline";
+  if (!hi.length && !lo.length) return `<b>${st.list.length === 2 ? "Both" : `All ${st.list.length}`} models agree</b> (${esc(fmtIn(st.lo) === fmtIn(st.hi) ? fmtIn(st.lo) : `${fmtIn(st.lo)}–${fmtIn(st.hi)}`)}")`;
+  const head = st.source === "nws" ? "NWS" : st.source === "nbm" ? "NBM" : st.source === "ca" ? "average" : "headline";
   const agreeTxt = agree.length * 2 > st.list.length
     ? `<b>${names(agree)}</b> agree on ~${esc(fmtIn(median(agree.map(x => x.total))))}"`
     : `<b>Models split</b> (${head} ${esc(fmtIn(M))}")${agree.length ? `: ${names(agree)} near it` : ""}`;
@@ -1157,7 +1220,7 @@ function agreement(st) {
 const forecastURL = loc => "https://api.open-meteo.com/v1/forecast"
   + `?latitude=${fcLat(loc)}&longitude=${fcLon(loc)}&elevation=${loc.m}`
   + "&daily=snowfall_sum,rain_sum,temperature_2m_max,temperature_2m_min"
-  + `&models=${[...MODELS, ...SHORT_MODELS].map(m => m[0]).join(",")}`
+  + `&models=${modelKeys(loc)}`
   + "&forecast_days=16&timezone=America%2FDenver&precipitation_unit=inch&temperature_unit=fahrenheit";
 const checkForecast = j => {
   if (j.error) throw new Error(j.reason || "Open-Meteo returned an error.");
@@ -1189,7 +1252,7 @@ async function loadForecast(loc) {
 const forecastBatchURL = locs => "https://api.open-meteo.com/v1/forecast"
   + `?latitude=${locs.map(fcLat).join(",")}&longitude=${locs.map(fcLon).join(",")}&elevation=${locs.map(l => l.m).join(",")}`
   + "&daily=snowfall_sum,rain_sum,temperature_2m_max,temperature_2m_min"
-  + `&models=${[...MODELS, ...SHORT_MODELS].map(m => m[0]).join(",")}`
+  + `&models=${modelKeys(locs[0])}`
   + "&forecast_days=16&timezone=America%2FDenver&precipitation_unit=inch&temperature_unit=fahrenheit";
 async function loadForecasts(locs) {
   if (!locs.length) return [];
@@ -1233,6 +1296,16 @@ function forecastFail(loc, e) {
 
 // Official daily bars: NWS for days it covers, then NBM, then ECMWF. Range whiskers use the kept models.
 function stitchOfficial(fc, loc) {
+  if (loc.ca) {
+    const on = i => fc.models.filter(m => m.snow[i] != null);
+    fc.nwsDays = fc.time.map(() => null); fc.nwsModel = null; fc.rangeModels = fc.models;
+    fc.snow = fc.time.map((_, i) => median(on(i).map(m => m.snow[i])));
+    fc.srcAt = fc.time.map((_, i) => on(i).map(m => m.name).join(" + ") || null);
+    fc.sMin = fc.time.map((_, i) => on(i).length ? Math.min(...on(i).map(m => m.snow[i])) : null);
+    fc.sMax = fc.time.map((_, i) => on(i).length ? Math.max(...on(i).map(m => m.snow[i])) : null);
+    fc.nAt = fc.time.map((_, i) => on(i).length);
+    return;
+  }
   const nws = nwsOk(loc) ? nwsState[loc.id] : null;
   const nwsDays = nwsDailyOn(nws, fc.time);
   const nbm = fc.models.find(m => m.name === "NBM");
@@ -1264,8 +1337,8 @@ function applyForecast(loc, res) {
     checkForecast(json);
     const d = json.daily, u = json.daily_units || {};
     // With precipitation_unit=inch Open-Meteo already returns snowfall in inches; trust daily_units, never assume.
-    const models = MODELS.map(([k, n]) => modelSeries(d, u, k, n)).filter(Boolean);
-    const short = SHORT_MODELS.map(([k, n]) => modelSeries(d, u, k, n)).filter(Boolean);
+    const models = modelsOf(loc).map(([k, n]) => modelSeries(d, u, k, n)).filter(Boolean);
+    const short = shortOf(loc).map(([k, n]) => modelSeries(d, u, k, n)).filter(Boolean);
     if (!models.length) throw new Error("None of the forecast models returned snowfall for this point.");
     const daily = (field, i) => median(models.map(m => m[field][i]).filter(v => v != null));
     const fc = {
@@ -1306,7 +1379,17 @@ function packNext(value, range, source, title, extra = {}) {
     list:range && range.list.length ? range.list : [{name:source, total:value}], source, ...extra}, title};
 }
 
+// Canadian spots: every window is the average of ECMWF and GFS; the label names whichever models reach it.
+function caNext(loc, col) {
+  const hours = NEXT_HOURS[col], fc = fcState[loc.id];
+  const w = modelRangeFor(loc, col) || (fc ? windowStats(fc.models, 0, hours / 24) : null);
+  if (!w) return null;
+  const label = w.list.map(x => x.name).join(" + ") + (w.list.length > 1 ? " average" : " only");
+  return packNext(median(w.list.map(x => x.total)), w, "ca", `Next ${hours <= 72 ? hours + " hours from now" : hours / 24 + " days"} · ${label} (no NWS forecast in Canada)`, {label});
+}
+
 function nextW(loc, col) {
+  if (loc.ca) return caNext(loc, col);
   const hours = NEXT_HOURS[col], now = Date.now(), end = now + hours * HOUR;
   const nws = nwsOk(loc) ? nwsState[loc.id] : null;
   const nwsTried = loc.id in nwsState;
@@ -1397,7 +1480,7 @@ const rainMatters = (r, snow) => r >= 0.1 && r > snow / 10;
 // above it are drawn by renderDetail() for whichever window is selected.
 function renderForecast(body, fc) {
   const t = document.querySelector(`#fc-${fc.loc.id} .ptitle span`);
-  if (t) {
+  if (t && !fc.loc.ca) {
     const extra = [...new Set((fc.srcAt || []).filter(s => s && s !== "NWS"))];
     t.textContent = extra.length ? `NWS forecast · days 8–14 ${extra.join("/")}` : "NWS forecast";
   }
@@ -1523,8 +1606,8 @@ function ensureAfd(code) {
 
 // Each spot uses its own NWS office (gridId / CWA). The AFD is fetched once per office and shared.
 function renderNws(loc) {
-  const d = $("nws-" + loc.id), body = d.querySelector(".xb");
-  if (!d || !body) return;
+  const d = $("nws-" + loc.id), body = d && d.querySelector(".xb");
+  if (!body) return;
   const code = locOffice(loc);
   const o = code && afdByOffice[code];
   const title = d.querySelector("summary .t");
@@ -1571,6 +1654,11 @@ function renderAvy(loc) {
   const d = $("avy-" + loc.id), body = d.querySelector(".xb"), id = "avy-" + loc.id;
   const a = cond && cond.avalanche, zid = a && a.spots[loc.id], z = zid && a.zones[zid];
   if (!a) { setSummary(id, "unavailable"); body.innerHTML = `<p class="meta">Avalanche data didn't load.</p>`; return; }
+  if (!z && loc.ca) {
+    setSummary(id, "Avalanche Canada");
+    body.innerHTML = `<div class="none"><b>The Avalanche Canada forecast didn't load.</b><a href="https://avalanche.ca/en/map" target="_blank" rel="noopener" style="color:var(--ice)">Read it at avalanche.ca ↗</a></div>`;
+    return;
+  }
   if (!z) {
     setSummary(id, "no center covers this spot");
     body.innerHTML = `<div class="none"><b>No avalanche center publishes forecasts here.</b>Check the <a href="https://avalanche.org/" target="_blank" rel="noopener" style="color:var(--ice)">avalanche.org map ↗</a> for the nearest zone.</div>`;
@@ -1580,9 +1668,10 @@ function renderAvy(loc) {
   z.zone_name = z.zone_name === "CAIC zone" ? "Colorado statewide" : z.zone_name;
   const badge = lvl => `<span class="dbadge d${Math.max(0, lvl || 0)}">${DANGER[Math.max(0, lvl || 0)]}</span> `;
   if (!p || !p.has_rating) {
-    setSummary(id, `${center} ${z.zone_name} · no forecast yet`, badge(0));
+    const lapsed = !!p && p.expired && Date.now() - Date.parse(p.expires) < 7 * 24 * HOUR;
+    setSummary(id, `${center} ${z.zone_name} · ${lapsed ? "forecast expired" : "no forecast yet"}`, badge(0));
     const when = p ? `Latest ${esc(p.type)} from ${esc(center)} was ${dateMT(p.published)} MT${p.expired ? " and has expired" : ""}.` : `${esc(center)} hasn't published anything for this zone yet.`;
-    body.innerHTML = `<div class="none"><b>No avalanche forecast issued yet for this winter.</b>${when} Early-season avalanches still happen on any steep slope that holds snow.</div>
+    body.innerHTML = `<div class="none"><b>${lapsed ? "The latest avalanche forecast has expired." : "No avalanche forecast issued yet for this winter."}</b>${when} ${lapsed ? "Check the link below for a newer one." : "Early-season avalanches still happen on any steep slope that holds snow."}</div>
       ${p ? paras(p.bottom_line) + paras(p.hazard_discussion) + paras(p.announcement) : ""}
       ${z.travel_advice ? `<p class="meta">${esc(z.travel_advice)}</p>` : ""}
       <div class="src"><a href="${esc(link)}" target="_blank" rel="noopener">${esc(z.center_name || center)}: ${esc(z.zone_name)} ↗</a></div>`;
@@ -1630,9 +1719,11 @@ const RAD = Math.PI / 180;
 
 // 700 mb is only ~9,900 ft, below most of these spots, so ridge wind is interpolated between the two
 // pressure levels around a ridgetop ~1,000 ft above the spot. live.py keeps the same two levels.
-const WIND_MODELS = ["gfs_seamless", "ecmwf_ifs025"], LEVEL_FT = {850:4800, 700:9900, 600:13800};
+const windModels = loc => [loc.ca ? "gfs_global" : "gfs_seamless", "ecmwf_ifs025"], LEVEL_FT = {850:4800, 700:9900, 600:13800};
 const ridgeFt = loc => loc.m * 3.2808 + 1000;
-const ridgeLevels = loc => ridgeFt(loc) < LEVEL_FT[700] ? [850, 700] : [700, 600];
+const ridgeLevels = loc => ridgeFt(loc) < LEVEL_FT[700] && !loc.ca ? [850, 700] : [700, 600];
+// Around Revelstoke 850 mb is at or below both models' ground, so it reads as calm valley air (4 mph under a
+// 30-50 mph ridge wind). Canadian spots use 700 mb alone.
 
 // Mean speed with a vector-mean direction, so 350° and 10° average to north.
 function blendWind(parts) {
@@ -1815,7 +1906,7 @@ function renderWind(loc) {
   const s = kind === "past" ? past : driftStats(win);
   const label = `<div class="l"><span>Snow pockets · <b title="Estimate">est.</b></span>${s ? driftChip(s.level) : ""}</div>`;
   const stormWhen = storm && rangeLabel(h.days, h.dayOf(storm.a - HOUR), h.dayOf(storm.stormEnd - HOUR));
-  const src = nwsOk(loc) ? "NWS" : "GFS";
+  const src = nwsOk(loc) ? "NWS" : loc.ca ? "ECMWF/GFS" : "GFS", gfs = loc.ca || loc.id === "hyder" ? "GFS" : "GFS/HRRR";
   const phases = driftPhases(win), turns = s && s.level ? driftTurns(phases, s.steady) : [], dirs = turns.length > 1 ? [turns[0].s.dir, turns[turns.length - 1].s.dir] : turns.length ? [turns[0].s.dir] : s ? [s.dir] : [];
   const rose = turns.length === 1 ? turns[0].s : s;
   const when = kind === "storm" ? `${stormWhen} storm, ${fmtIn(win.filter(x => x.t <= storm.stormEnd).reduce((a, x) => a + x.snow, 0))}" ${src}` : kind === "old" ? "next 48h, moving snow already down" : "last 72h";
@@ -1834,7 +1925,7 @@ function renderWind(loc) {
     if (turns.length) more.push(`<p><b>Where to look:</b> just below ridgelines, then bowls, gullies and the downwind edge of trees.${turns.length > 1 ? ` The later wind can strip pockets the earlier one built, so favor <b class="lee">${turns[turns.length - 1].lee}</b> faces once it turns.` : ""}</p>`);
     else if (s.steady >= 0.5) more.push(`<p><b>Where to look:</b> just below ridgelines on ${lee} faces, then bowls, gullies and the downwind edge of trees. On ${DIR8[side]}- and ${DIR8[(side + 4) % 8]}-facing slopes the wind blows across, so check the ${lee} side of ribs and gullies.</p>`);
     more.push(`<p><b>Snow:</b> ${s.temp >= 27 ? "near freezing, so it takes more wind to move and pockets set up dense" : "cold and dry, so it moves easily"}${s.hi >= 35 ? "; winds this strong pack pockets into stiff slabs" : ""}.</p>`);
-    if (s.split) more.push("<p><b>Less certain:</b> GFS/HRRR and ECMWF disagree on wind direction by more than 45°.</p>");
+    if (s.split) more.push(`<p><b>Less certain:</b> ${gfs} and ECMWF disagree on wind direction by more than 45°.</p>`);
   }
   if (win.length) {
     const rows = phases.map(p => `<tr><td>${spanText(p)}</td><td>${dir16(p.s.dir)} ${p.s.hi}${p.s.gust && p.s.gust > p.s.hi ? `<small> g${p.s.gust}</small>` : ""}</td><td>${fmtIn(p.s.snow)}"</td><td>${p.lee ? `<b class="lee">${p.lee}</b>` : "—"}</td><td>${driftChip(p.s.level, "Little")}</td></tr>`).join("");
@@ -1843,7 +1934,7 @@ function renderWind(loc) {
   if (past && kind !== "past") more.push(`<p><b>Already on the ground (72h):</b> ${past.level ? `${DRIFT_WORDS[past.level].toLowerCase()} drifting${past.steady >= 0.5 ? ` onto <b class="lee">${aspectText(past.net, 1)}</b> slopes` : " with shifting wind"}, ${dir16(past.dir)} ${mphText(past)}.` : "little or no new drifting."}</p>`);
   if (s && s.level) more.push("<p>These pockets are also where wind slabs form. Check the avalanche forecast before skiing them.</p>");
   more.push(windSlabCheck(loc));
-  more.push(`<span class="xc">Ridgetop wind is about ${(Math.round(ridgeFt(loc) / 100) * 100).toLocaleString()} ft, from ${loc.id === "hyder" ? "GFS" : "GFS/HRRR"} and ECMWF. ${src === "NWS" ? "Snow, gusts and surface wind are NWS." : "Snow is GFS while NWS is unavailable."} Local terrain can steer wind differently.</span>`);
+  more.push(`<span class="xc">Ridgetop wind is ${loc.ca ? "the 700 mb level (about 9,900 ft)" : `about ${(Math.round(ridgeFt(loc) / 100) * 100).toLocaleString()} ft`}, from ${gfs} and ECMWF. ${src === "NWS" ? "Snow, gusts and surface wind are NWS." : loc.ca ? "Snow is the ECMWF and GFS average." : "Snow is GFS while NWS is unavailable."} Local terrain can steer wind differently.</span>`);
   const was = el.querySelector("details"), open = was && was.open;
   el.innerHTML = `${aspectRose(rose, dirs)}<div class="wb">${label}${body}</div>`
     + `<details class="x"${open ? " open" : ""}><summary><span class="t">Where and when</span><span class="s">terrain, timing, sources</span></summary><div class="xb">${more.join("")}</div></details>`;
@@ -1851,22 +1942,25 @@ function renderWind(loc) {
 
 const windUrl = locs => "https://api.open-meteo.com/v1/forecast"
   + `?latitude=${locs.map(fcLat).join(",")}&longitude=${locs.map(fcLon).join(",")}&elevation=${locs.map(l => l.m).join(",")}`
-  + `&hourly=snowfall,temperature_2m,${[850, 700, 600].map(p => `wind_speed_${p}hPa,wind_direction_${p}hPa`).join(",")}&models=${WIND_MODELS.join(",")}`
+  + `&hourly=snowfall,temperature_2m,${(locs[0].ca ? [700] : [850, 700, 600]).map(p => `wind_speed_${p}hPa,wind_direction_${p}hPa`).join(",")}&models=${windModels(locs[0]).join(",")}`
   + "&past_days=3&forecast_days=7&timezone=America%2FDenver&wind_speed_unit=mph&precipitation_unit=inch&temperature_unit=fahrenheit";
 const checkWind = (d, locs) => {
-  if (!Array.isArray(d) || d.length !== locs.length || !d.every(r => r.hourly && r.hourly.wind_speed_700hPa_gfs_seamless)) throw new Error("Open-Meteo wind response was incomplete.");
+  if (!Array.isArray(d) || d.length !== locs.length || !d.every(r => r.hourly && r.hourly[`wind_speed_700hPa_${windModels(locs[0])[0]}`])) throw new Error("Open-Meteo wind response was incomplete.");
 };
 function snapshotSlice(kind, locs) {
-  const arr = snapshot && snapshot[kind];
+  if (locs.some(l => l.ca)) {   // Canadian spots are stored by id, apart from the US arrays
+    const by = (snapshot && snapshot.ca && snapshot.ca[kind]) || {}, recs = locs.map(l => by[l.id]);
+    return recs.every(Boolean) ? recs : null;
+  }
+  const arr = snapshot && snapshot[kind], us = usLocs();
   if (!Array.isArray(arr) || !arr.length) return null;
-  if (arr.length === LOCATIONS.length) return locs.map(l => arr[LOCATIONS.indexOf(l)]);
-  const out = locs.map(l => { const i = LOCATIONS.indexOf(l); return i >= 0 && i < arr.length ? arr[i] : null; });
+  const out = locs.map(l => { const i = us.indexOf(l); return i >= 0 && i < arr.length ? arr[i] : null; });
   return out.every(Boolean) ? out : null;
 }
 
 async function loadWind(locs = coreLocs()) {
   try {
-    const key = locs.length === LOCATIONS.length ? "ridge" : "ridge:" + locs.map(l => l.id).join(",");
+    const key = "ridge:" + locs.map(l => l.id).join(",");
     const res = await fetchCached(key, windUrl(locs), d => checkWind(d, locs), () => snapshotSlice("wind", locs));
     return applyWind(res, locs);
   } catch (e) {
@@ -1881,16 +1975,17 @@ function applyWind(res, locs = LOCATIONS) {
     const rec = res.data[k], hh = rec.hourly, off = (rec.utc_offset_seconds || 0) * 1000;
     const t = hh.time.map(x => Date.parse(x + ":00Z") - off);
     const days = [...new Set(hh.time.map(x => x.slice(0, 10)))];
-    const [lo, hi] = ridgeLevels(loc), up = Math.max(0, Math.min(1, (ridgeFt(loc) - LEVEL_FT[lo]) / (LEVEL_FT[hi] - LEVEL_FT[lo])));
+    const [lo, hi] = ridgeLevels(loc), up = loc.ca ? 0 : Math.max(0, Math.min(1, (ridgeFt(loc) - LEVEL_FT[lo]) / (LEVEL_FT[hi] - LEVEL_FT[lo])));
     const at = (v, p, m, i) => { const a = hh[`wind_${v}_${p}hPa_${m}`]; return a ? a[i] : null; };
     const spd = [], dir = [], split = [];
     t.forEach((_, i) => {
-      const each = WIND_MODELS.map(m => blendWind([[at("speed", lo, m, i), at("direction", lo, m, i), 1 - up], [at("speed", hi, m, i), at("direction", hi, m, i), up]])).filter(Boolean);
+      const each = windModels(loc).map(m => blendWind([[at("speed", lo, m, i), at("direction", lo, m, i), 1 - up], [at("speed", hi, m, i), at("direction", hi, m, i), up]])).filter(Boolean);
       const w = blendWind(each.map(e => [e.spd, e.dir, 1]));
       spd.push(w ? w.spd : null); dir.push(w ? w.dir : null);
       split.push(each.length > 1 && Math.cos((each[0].dir - each[1].dir) * RAD) < Math.SQRT1_2);
     });
-    windState[loc.id] = {t, snow:hh.snowfall_gfs_seamless, temp:hh.temperature_2m_gfs_seamless, spd, dir, split, days, savedAt:res.savedAt,
+    const [gfs, ec] = windModels(loc), snow = hh[`snowfall_${gfs}`], ecSnow = loc.ca && hh[`snowfall_${ec}`];
+    windState[loc.id] = {t, snow:ecSnow ? snow.map((v, i) => median([v, ecSnow[i]].filter(x => x != null))) : snow, temp:hh[`temperature_2m_${gfs}`], spd, dir, split, days, savedAt:res.savedAt,
       dayOf:ms => days.indexOf(nwsDayFmt.format(new Date(ms)))};
     renderWind(loc);
   });
@@ -1905,14 +2000,14 @@ function applyWind(res, locs = LOCATIONS) {
 const HOURLY_COLS = ["n24", "n48", "n72"], HOURLY_HOURS = [24, 48, 72];
 const hourlyUrl = locs => "https://api.open-meteo.com/v1/forecast"
   + `?latitude=${locs.map(fcLat).join(",")}&longitude=${locs.map(fcLon).join(",")}&elevation=${locs.map(l => l.m).join(",")}`
-  + `&hourly=snowfall,temperature_2m&models=${[...MODELS, ...SHORT_MODELS].map(m => m[0]).join(",")}`
+  + `&hourly=snowfall,temperature_2m&models=${modelKeys(locs[0])}`
   + "&past_days=1&forecast_days=4&timezone=America%2FDenver&precipitation_unit=inch&temperature_unit=fahrenheit";
 const hrState = {};
 let hourlyErr = null;
 
 async function loadHourly(locs = coreLocs()) {
   try {
-    const key = locs.length === LOCATIONS.length ? "hourly" : "hourly:" + locs.map(l => l.id).join(",");
+    const key = "hourly:" + locs.map(l => l.id).join(",");
     const res = await fetchCached(key, hourlyUrl(locs), d => {
       if (d && d.error) throw new Error(d.reason || "Open-Meteo returned an error.");
       if (!Array.isArray(d) || d.length !== locs.length || !d.every(r => r.hourly && Array.isArray(r.hourly.time))) throw new Error("Open-Meteo hourly response was incomplete.");
@@ -1936,7 +2031,7 @@ function applyHourly(res, locs = LOCATIONS) {
     const rec = data[k], loc = locs[k], hh = rec.hourly, u = rec.hourly_units || {}, off = (rec.utc_offset_seconds || 0) * 1000;
     const t = hh.time.map(x => Date.parse(x + ":00Z") - off);
     const snow = {}, temp = {};
-    for (const [key, name] of [...MODELS, ...SHORT_MODELS]) {
+    for (const [key, name] of [...modelsOf(loc), ...shortOf(loc)]) {
       const arr = hh[`snowfall_${key}`];
       if (!Array.isArray(arr) || !arr.some(v => v != null)) continue;
       snow[name] = toInches(arr, u[`snowfall_${key}`]).map(v => v == null ? null : Math.max(0, v));
@@ -2009,7 +2104,7 @@ const detWins = () => MAP_WINDOWS.map(([id, short, long], i) => ({id, label:id =
 function confidence(w) {
   if (!w) return "";
   const n = w.list.length, spread = w.hi - w.lo, m = w.median;
-  const lvl = n >= 4 && spread <= Math.max(1, 0.5 * m) ? "High" : n >= 3 && spread <= Math.max(3, 1.5 * m) ? "Medium" : "Low";
+  const lvl = n >= 4 && spread <= Math.max(1, 0.5 * m) ? "High" : (n >= 3 && spread <= Math.max(3, 1.5 * m)) || (w.source === "ca" && n === 2 && spread <= Math.max(1, 0.5 * m)) ? "Medium" : "Low";
   return `<span class="conf ${lvl.toLowerCase()}" title="${esc(`Range ${fmtIn(w.lo)}–${fmtIn(w.hi)}" · ${n} models`)}">${lvl}</span>`;
 }
 
@@ -2017,12 +2112,12 @@ function detTotals(loc, w, nw) {
   const fc = fcState[loc.id], v = nw ? nw.median : null;
   const one = `<div class="tl1"><span class="lbl">Next ${w.nextLabel}</span><b class="big" style="${v >= 0.05 ? `color:${snowColor(v)}` : ""}">${esc(fmtIn(v))}${v == null ? "" : '"'}</b>${confidence(nw)}</div>`;
   const more = [];
-  if (loc.triplet) { const sn = snotelState[loc.id], d = sn ? sn[w.past] : null; more.push(`Past ${w.pastLabel}: <b class="${deltaCls(d)}">${fmtDelta(d)}</b> depth`); }
+  if (hasDepth(loc)) { const sn = snotelState[loc.id], d = sn ? sn[w.past] : null; more.push(`Past ${w.pastLabel}: <b class="${deltaCls(d)}">${fmtDelta(d)}</b> depth`); }
   // Rain comes from the daily forecast, so the 24–72h windows count whole calendar days.
   const days = Math.ceil(w.hours / 24), rain = fc ? sum(fc.rain, 0, days) : 0;
   if (fc && rainMatters(rain, v || 0)) more.push(`<span style="color:var(--rain)"><span class="drop"></span>${rain.toFixed(1)}" rain</span>`);
   if (nw) {
-    const src = nw.fallback ? "NBM (NWS unavailable)" : nw.source === "nws+nbm" ? "NWS + days 8–14 NBM/ECMWF" : nw.source === "nws" ? "NWS forecast" : nw.source === "nbm" ? "NBM" : "";
+    const src = nw.label ? nw.label : nw.fallback ? "NBM (NWS unavailable)" : nw.source === "nws+nbm" ? "NWS + days 8–14 NBM/ECMWF" : nw.source === "nws" ? "NWS forecast" : nw.source === "nbm" ? "NBM" : "";
     if (src) more.unshift(src);
   }
   return one + (more.length ? `<div class="tl2">${more.join(" · ")}</div>` : "");
@@ -2037,7 +2132,7 @@ function renderDetail(loc) {
   box.querySelector(".tline").innerHTML = detTotals(loc, w, nw);
   box.querySelector(".agree").innerHTML = nw ? agreement(nw) : r ? r.title : "Loading…";
   const mr = box.querySelector(".mrange");
-  if (mr) mr.textContent = nw ? `Next ${w.nextLabel}: ${nw.fallback ? "NBM (NWS unavailable)" : nw.source === "nws+nbm" ? "NWS + days 8–14 NBM/ECMWF" : nw.source === "nws" ? "NWS forecast" : "NBM"} · range ${fmtIn(nw.lo)}–${fmtIn(nw.hi)}" · ${nw.list.length} models` : "";
+  if (mr) mr.textContent = nw ? `Next ${w.nextLabel}: ${nw.label ? nw.label : nw.fallback ? "NBM (NWS unavailable)" : nw.source === "nws+nbm" ? "NWS + days 8–14 NBM/ECMWF" : nw.source === "nws" ? "NWS forecast" : "NBM"} · range ${fmtIn(nw.lo)}–${fmtIn(nw.hi)}" · ${nw.list.length} models` : "";
   box.querySelector(".hchart").innerHTML = w.hours <= 72 ? hourlyChart(loc, w.hours, box.clientWidth)
     : fc ? `<div class="chart">${dailyStrip(fc, Math.min(w.hours / 24, fc.time.length), w.hours > 168 ? 7 : -1)}</div>`
     : `<div class="hnote">Loading the daily forecast…</div>`;
@@ -2059,7 +2154,7 @@ function hourlyChart(loc, hours, width = 320) {
   const h = hrState[loc.id], nws = nwsOk(loc) ? nwsState[loc.id] : null;
   if (!h && !nws) return `<div class="hnote">${hourlyErr ? "Hourly forecast unavailable · " + esc(hourlyErr.message) : "Loading the hourly forecast…"}</div>`;
   const now = Date.now(), sn = snotelState[loc.id], wd = windState[loc.id];
-  const obs = loc.triplet && sn && sn.series ? sn.series.filter(p => p.t >= now - hours * HOUR - HOUR) : [];
+  const obs = hasDepth(loc) && sn && sn.series ? sn.series.filter(p => p.t >= now - hours * HOUR - HOUR) : [];
   const hasPast = obs.length > 1, a = hasPast ? now - hours * HOUR : now, b = now + hours * HOUR;
   const W = Math.max(280, Math.round(width)), X0 = 4, X1 = W - 4, Y0 = 22, Y1 = 112, Hh = 140, pph = (X1 - X0) / ((b - a) / HOUR);
   const x = t => X0 + (t - a) / (b - a) * (X1 - X0), f = v => v.toFixed(1);
@@ -2169,6 +2264,7 @@ async function loadTomer() {
 
 const BROWNRICE = (sn, host = "player.brownrice.com", live = sn) => ({img:`https://player.brownrice.com/snapshot/${sn}`, live:`https://${host}/embed/${live}`, tap:true});
 const IPCAM = alias => ({img:`https://g1.ipcamlive.com/player/snapshot.php?alias=${alias}`, live:`https://g1.ipcamlive.com/player/player.php?alias=${alias}&autoplay=1`});
+const OZOLIO = oid => ({img:`https://relay.ozolio.com/pub.api?cmd=poster&oid=${oid}`, live:`https://relay.ozolio.com/pub.api?cmd=embed&oid=${oid}`, tap:true});
 const SEEJH = id => ({img:`https://copyrighted.seejh.com/${id}/${id}.jpg`});
 const WEBCAMS = [
   {id:"purg", name:"Purgatory", page:"https://www.purgatory.ski/mountain/weather-conditions-webcams/webcams/",
@@ -2227,9 +2323,26 @@ const WEBCAMS = [
    note:"Keystone's cameras stay on keystoneresort.com and are not embeddable here.", cams:[]},
   {id:"abasincams", name:"A-Basin", page:"https://www.arapahoebasin.com/mountain-cams/",
    note:"A-Basin's cameras stay on arapahoebasin.com and are not embeddable here.", cams:[]},
+  {id:"revy", name:"Revelstoke", page:"https://www.revelstokemountainresort.com/mountain/conditions/webcams/",
+   cams:[
+    {name:"Snow stake", sub:"Gnorm the gnome · 10.6 in tall · cleared 3pm daily", ...OZOLIO("EMB_NJJN000010BA")},
+    {name:"Top of Stoke", sub:"7,300 ft", ...OZOLIO("EMB_KPMC000010BF")},
+    {name:"Top of Stellar", sub:"5,824 ft", ...OZOLIO("EMB_SWUG000010C4")},
+    {name:"Upper gondola", sub:"5,558 ft", ...OZOLIO("EMB_NDZZ000010B5")},
+    {name:"Village", sub:"1,680 ft", ...OZOLIO("EMB_PVWK000010B0")},
+   ]},
+  {id:"revyhwy", name:"Revelstoke highways", page:"https://www.drivebc.ca/",
+   note:"Public DriveBC highway stills from the Province of British Columbia.",
+   cams:[
+    {name:"Boulder Hill", sub:"Hwy 1 · 4 mi W of Revelstoke, looking west", img:"https://www.drivebc.ca/images/697.jpg"},
+    {name:"Three Valley Gap", sub:"Hwy 1 · 12 mi W, toward Malakwa", img:"https://www.drivebc.ca/images/736.jpg"},
+    {name:"Rogers Pass", sub:"Hwy 1 · 45 mi E · 4,380 ft", img:"https://www.drivebc.ca/images/101.jpg"},
+    {name:"50-Mile", sub:"Hwy 23 · 56 mi N, past Keystone", img:"https://www.drivebc.ca/images/248.jpg"},
+   ]},
 ];
 // A reader with starred spots and no saved camera starts on the first starred spot that has one.
-const LOC_CAM = {purg:"purg", wolf:"wolf", wolfsummit:"wolf", brundage:"brundage", vailmtn:"vailcams", vail:"vailcams", coppermtn:"coppercams", copper:"coppercams", breck:"breckcams", keystone:"keystonecams", abasin:"abasincams", vailpass:"cdot"};
+const LOC_CAM = {purg:"purg", wolf:"wolf", wolfsummit:"wolf", brundage:"brundage", vailmtn:"vailcams", vail:"vailcams", coppermtn:"coppercams", copper:"coppercams", breck:"breckcams", keystone:"keystonecams", abasin:"abasincams", vailpass:"cdot",
+  boulder:"revy", frisby:"revy", eaglepass:"revy", keystonestd:"revy", sale:"revy"};
 const camState = {resort:favs.map(id => LOC_CAM[id]).find(Boolean) || "purg", cam:0, live:false};
 try { Object.assign(camState, JSON.parse(localStorage.getItem("snowCam") || "{}"), {live:false}); } catch (e) { /* ignore bad saved state */ }
 const camSrc = c => `${c.img}${c.img.includes("?") ? "&" : "?"}t=${Math.floor(Date.now() / 300000)}`;
@@ -2565,28 +2678,42 @@ async function loadSnapshot() {
     const n = snapshot.nws && snapshot.nws[loc.id];
     if (n && !nwsState[loc.id]) { try { applyNws(loc, {data:n, ...note}, n); } catch (e) { console.error(e); } }
   }
-  if (snapshot.wind && !liveArrived.has("wind")) { try { applyWind({data:snapshot.wind, ...note}); } catch (e) { console.error(e); } }
-  if (snapshot.hourly && !liveArrived.has("hourly")) { try { applyHourly({data:snapshot.hourly, ...note}); } catch (e) { console.error(e); } }
+  if (snapshot.wind && !liveArrived.has("wind")) { try { applyWind({data:snapshot.wind, ...note}, usLocs()); } catch (e) { console.error(e); } }
+  if (snapshot.hourly && !liveArrived.has("hourly")) { try { applyHourly({data:snapshot.hourly, ...note}, usLocs()); } catch (e) { console.error(e); } }
+  for (const [kind, apply] of [["wind", applyWind], ["hourly", applyHourly]]) {
+    const data = snapshotSlice(kind, caLocs());
+    if (data) { try { apply({data, ...note}, caLocs()); } catch (e) { console.error(e); } }
+  }
   return true;
 }
 
-let summitWanted = false, summitLoading = null;
-function ensureSummitData(force = false) {
-  summitWanted = true;
-  if (summitLoading && !force) return summitLoading;
-  const locs = summitLocs();
-  const fresh = !force && snapAge() < SNAP_FRESH;
-  const jobs = [];
-  for (const loc of locs) if (force || !nwsState[loc.id]) jobs.push(loadNws(loc));
-  // Snapshot can be "fresh" for the original spots while still missing Summit.
-  const need = locs.filter(loc => force || !fcState[loc.id]);
+const lazyWanted = {}, lazyLoading = {}, lazyLive = {};
+function ensureRegionData(id, force = false) {
+  lazyWanted[id] = true;
+  if (lazyLoading[id] && !force) return lazyLoading[id];
+  const locs = LOCATIONS.filter(l => l.region === id), ca = locs.some(l => l.ca), jobs = [];
+  // Without NWS behind them, Canadian spots have nothing current to show once the snapshot is old.
+  const redo = force || (ca && snapAge() >= SNAP_FRESH && !(Date.now() - lazyLive[id] < SNAP_FRESH));
+  if (redo) lazyLive[id] = Date.now();
+  if (!ca) for (const loc of locs) if (force || !nwsState[loc.id]) jobs.push(loadNws(loc));
+  // Snapshot can be "fresh" for the original spots while still missing this region.
+  const need = locs.filter(loc => redo || !fcState[loc.id]);
   if (need.length) jobs.push(loadForecasts(need));
-  if (force || locs.some(l => !windState[l.id])) jobs.push(loadWind(locs));
-  if (force || locs.some(l => !hrState[l.id])) jobs.push(loadHourly(locs));
+  if (redo || locs.some(l => !windState[l.id])) jobs.push(loadWind(locs));
+  if (redo || locs.some(l => !hrState[l.id])) jobs.push(loadHourly(locs));
   if (!jobs.length) return Promise.resolve(true);
-  summitLoading = Promise.all(jobs.map(j => j.catch(e => (console.error(e), false))))
-    .finally(() => { summitLoading = null; });
-  return summitLoading;
+  lazyLoading[id] = Promise.all(jobs.map(j => j.catch(e => (console.error(e), false))))
+    .finally(() => { lazyLoading[id] = null; });
+  return lazyLoading[id];
+}
+
+// Station depth only comes through live.json, so a refresh re-reads that file.
+async function reloadStations() {
+  const fresh = await getJSON(`live.json?t=${Date.now()}`, LOCAL_TIMEOUT);
+  if (!fresh.stations) return false;
+  snapshot = {...snapshot, stations:fresh.stations};
+  applyStations();
+  return true;
 }
 
 async function loadAll(force = false) {
@@ -2601,17 +2728,18 @@ async function loadAll(force = false) {
   // and the snapshot download runs alongside the small same-origin JSON files.
   const jobs = [loadSnotelAll()];
   // On a slow link the snapshot gets the bandwidth first; on a normal one this wait is ~200 ms.
-  if (firstLoad) { firstLoad = false; snapshotReady = loadSnapshot(); await snapshotReady; }
+  if (firstLoad) { firstLoad = false; snapshotReady = loadSnapshot(); await snapshotReady; applyStations(); }
+  else jobs.push(reloadStations());
   const fresh = !force && snapAge() < SNAP_FRESH;
   const core = coreLocs();
   jobs.push(loadTomer(), loadSnowMap(), loadConditions());
-  // Summit Open-Meteo stays off until that section is opened — friends refresh a lot.
+  // Open-Meteo for the LAZY regions stays off until that section is opened — friends refresh a lot.
   jobs.push(...core.map(loc => loadNws(loc)));
   // A snapshot without the hourly section (older live.json) still needs the live hourly call.
   if (!fresh) jobs.push(loadForecasts(core));
   if (!fresh || core.some(l => !windState[l.id])) jobs.push(loadWind(core));
   if (!fresh || !(snapshot && snapshot.hourly)) jobs.push(loadHourly(core));
-  if (regionOpen.summit || summitWanted || favs.some(id => isSummit(byId(id)))) jobs.push(ensureSummitData(force));
+  for (const r of LAZY) if (regionOpen[r] || lazyWanted[r] || favs.some(id => byId(id).region === r)) jobs.push(ensureRegionData(r, force));
   let done = 0;
   const label = fresh ? `Forecast from ${fmtClock(snapTime())} MT build · checking SNOTEL…` : "Updating live data…";
   stamp.textContent = label;

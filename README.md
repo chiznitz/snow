@@ -6,7 +6,8 @@ Static HTML/CSS/vanilla JS, no build step, no API keys. GitHub Pages serves `ind
 
 Sites are defined in the `REGIONS` / `LOCATIONS` arrays in `index.html`. Each location gets one card with a snowpack panel (if it has a SNOTEL triplet) and a forecast panel, plus a row in the "At a glance" table.
 
-- **Snowpack:** NRCS SNOTEL AWDB REST API, hourly SNWD/WTEQ.
+- **Snowpack:** NRCS SNOTEL AWDB REST API, hourly SNWD/WTEQ. The Revelstoke spots use Avalanche Canada weather
+  stations instead (see Canadian spots).
 - **Forecast:** the headline totals (next 24h / 48h / 72h and the first week) are the official NWS gridpoint
   snowfall forecast for each point (api.weather.gov). Days the NWS grid does not cover (usually 8–14) come from
   Open-Meteo's NBM, or ECMWF where NBM does not reach. The range under each total is NWS, NBM, ECMWF, GFS and
@@ -25,6 +26,15 @@ Sites are defined in the `REGIONS` / `LOCATIONS` arrays in `index.html`. Each lo
   with a yellow "Live data unavailable" note on the affected card. No single fetch can block the page, and
   non-critical build steps are wrapped so one failure can't blank it. When you add a location, add its SNOTEL
   triplet to `TRIPLETS` in `scripts/live.py` too.
+- **Canadian spots:** locations with `ca:true` (Revelstoke) are outside NWS coverage and use ECMWF and GFS only. The
+  headline is the average of the two, and the region row, badge and tooltips say so. The GFS model is `gfs_global`,
+  because `gfs_seamless` is HRRR there for the first two days. They live in `CA_POINTS` in `scripts/snowmap.py`,
+  apart from `POINTS`, so they are not on the snowfall map. In `live.json`, daily forecasts are under `forecast`,
+  hourly and wind under `ca`, and snow depth under `stations`.
+  Depth comes from `weather.prod.avalanche.ca` for the stations in `STATIONS` in `scripts/live.py`, converted from cm
+  to inches with sensor spikes dropped. Each spot's `stn` lists stations in order of preference: the first with a
+  reading in the last 12 h is used. The stations are 9 to 28 miles away, so depth is a regional reference. A station
+  that fails keeps its last snapshot and never stops the rest of the file.
 - **Chris Tomer:** `.github/workflows/tomer.yml` runs `scripts/tomer.py` hourly through late morning Mountain Time
   and on manual dispatch. It reads his channel RSS, takes the newest daily forecast video, and writes `tomer.json`
   from Tomer's own video description (YouTube blocks caption fetches from GitHub runners). Optional repo secrets
@@ -68,11 +78,14 @@ Sites are defined in the `REGIONS` / `LOCATIONS` arrays in `index.html`. Each lo
   api.avalanche.org's map layer locates each spot's zone by point-in-polygon (so CAIC's early-season statewide zone
   and the regional zones that replace it on Nov 1 both work) and stores the latest product per zone with danger by
   elevation band, problems, aspects and discussion. Each card shows these as expandable sections; early season
-  shows "No avalanche forecast issued yet". Deadwood Summit has no avalanche center.
+  shows "No avalanche forecast issued yet". Deadwood Summit has no avalanche center. Canadian spots use Avalanche
+  Canada's point forecast, stored in the same shape.
 - **Snow pockets (wind loading):** per card, an estimate of which aspects gain wind-drifted snow and which lose it.
   - *Ridgetop wind:* GFS (HRRR for its first ~48 h) and ECMWF, averaged. 700 mb is only about 9,900 ft, below most
     spots, so wind is interpolated between 850/700 or 700/600 mb to roughly 1,000 ft above the spot. NWS sustained
     wind raises it where it is stronger, and NWS gusts can start light drifting when the mean wind is just short.
+  - *Canadian spots:* wind is 700 mb alone, GFS and ECMWF averaged. Around Revelstoke 850 mb is at or below the
+    models' ground and reads as calm valley air. Snow is the hourly average of the same two models.
   - *Snow:* NWS hourly snowfall ahead (GFS if NWS is down). The last 72 h is GFS/HRRR scaled to the SNOTEL gain.
   - *Drift:* each hour, wind over a temperature-based threshold (Li & Pomeroy 1997, ~16–21 mph; none at 33°F and up)
     moves snow to the lee side at a rate that grows with wind speed cubed (Föhn 1980), limited by the loose snow
@@ -83,7 +96,8 @@ Sites are defined in the `REGIONS` / `LOCATIONS` arrays in `index.html`. Each lo
 - **Webcams:** still images (cache-busted every 5 min) with optional live players, defined in `WEBCAMS` in
   `index.html`. Purgatory and Wolf Creek use Brownrice, Telluride uses ipcamlive, Grand Targhee uses SeeJH stills
   (its streams block embedding), Brundage serves its own JPGs, and I-70 Vail Pass uses public COtrip stills
-  (`cocam.carsprogram.org/Snapshots/…`). Purgatory's Verkada base stream is locked to purgatory.ski, so it is
+  (`cocam.carsprogram.org/Snapshots/…`).
+  Revelstoke Mountain Resort uses Ozolio stills and players, and the highways near it use DriveBC stills. Purgatory's Verkada base stream is locked to purgatory.ski, so it is
   linked rather than embedded.
 
 | Region | Location | SNOTEL |
@@ -118,5 +132,6 @@ Sites are defined in the `REGIONS` / `LOCATIONS` arrays in `index.html`. Each lo
 | Summit County & Vail | Elliot Ridge | 1120:CO:SNTL |
 | Summit County & Vail | Red Sandstone Rd, Vail Pass, Vail, Copper, Breckenridge, Keystone, Arapahoe Basin | forecast only |
 | Southeast Alaska | Hyder / Salmon Glacier | forecast only |
+| Revelstoke, BC | Boulder Mountain, Frisby Ridge, Eagle Pass, Keystone Standard, Sale Mountain | Avalanche Canada stations: Klotz (165), then Mount Fidelity (93), Corbin Pass Low (34) |
 
 Units are read from Open-Meteo's `daily_units`; with `precipitation_unit=inch` snowfall already comes back in inches.
