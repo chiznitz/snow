@@ -1,42 +1,39 @@
 {
-  "generated_at": "2026-12-29T15:17:35+00:00",
+  "generated_at": "2026-12-29T16:17:56+00:00",
   "video": {
-    "id": "jhWz_oC644k",
-    "title": "Mountain Weather Update 12/28, Meteorologist Chris Tomer",
-    "url": "https://www.youtube.com/watch?v=jhWz_oC644k",
-    "published": "2026-12-28T16:12:03+00:00",
-    "thumbnail": "https://i.ytimg.com/vi/jhWz_oC644k/hqdefault.jpg"
+    "id": "2SDyz5dcYSQ",
+    "title": "Mountain Weather Update 12/29, Meteorologist Chris Tomer",
+    "url": "https://www.youtube.com/watch?v=2SDyz5dcYSQ",
+    "published": "2026-12-29T15:17:27+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/2SDyz5dcYSQ/hqdefault.jpg"
   },
-  "description": "Appetizer Sierra storm system PM 12/28 then Whopper 3-day storm system hits PM 12/29-1/1 with up to 11 feet of accumulation on the highest Sierra.  Wasatch and Tetons get heavy snow accumulation on New Years Eve.  Still possible CO/NM low pressure 1/3.",
+  "description": "Whopper CA storm system starts PM 12/29 and runs through 1/1 with feet of Sierra snow accumulation, 80-100mph gusts, and flash flooding at lower elevations.  This storm system has a strong intensity atmospheric river contribution.  It benefits the Wasatch and Tetons with heavy snow accumulation on 12/30 and 12/31.",
   "transcript": {
     "status": "unavailable",
     "source": null,
     "chars": 0,
     "errors": [
-      "youtube-transcript-api: IpBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=jhWz_oC644k! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
-      "yt-dlp: RuntimeError: ERROR: [youtube] jhWz_oC644k: Failed to extract any player response; please report this issue on https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using yt-dlp -U"
+      "youtube-transcript-api: RequestBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=2SDyz5dcYSQ! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
+      "yt-dlp: RuntimeError: ERROR: [youtube] 2SDyz5dcYSQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp for how to manually pass cookies. Also see https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies for tips on effectively exporting YouTu"
     ]
   },
   "summary": {
     "method": "extractive",
-    "headline": "Appetizer Sierra storm system PM 12/28 then Whopper 3-day storm system hits PM 12/29-1/1 with up to 11 feet of accumulation on the highest Sierra.",
+    "headline": "Whopper CA storm system starts PM 12/29 and runs through 1/1 with feet of Sierra snow accumulation, 80-100mph gusts, and flash flooding at lower elevations.",
     "storms": [
       {
-        "when": "Dec 28",
-        "start": "2026-12-28",
-        "end": "2026-12-28",
-        "text": "Appetizer Sierra storm system PM 12/28 then Whopper 3-day storm system hits PM 12/29-1/1 with up to 11 feet of accumulation on the highest Sierra.",
+        "when": "Dec 29",
+        "start": "2026-12-29",
+        "end": "2026-12-29",
+        "text": "Whopper CA storm system starts PM 12/29 and runs through 1/1 with feet of Sierra snow accumulation, 80-100mph gusts, and flash flooding at lower elevations.",
         "states": []
       },
       {
-        "when": "Jan 3",
-        "start": "2026-01-03",
-        "end": "2026-01-03",
-        "text": "Still possible CO/NM low pressure 1/3.",
-        "states": [
-          "Colorado",
-          "New Mexico"
-        ]
+        "when": "Dec 30",
+        "start": "2026-12-30",
+        "end": "2026-12-30",
+        "text": "It benefits the Wasatch and Tetons with heavy snow accumulation on 12/30 and 12/31.",
+        "states": []
       }
     ],
     "amounts": [],
