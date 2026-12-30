@@ -1,38 +1,38 @@
 {
-  "generated_at": "2026-12-30T15:17:24+00:00",
+  "generated_at": "2026-12-30T16:17:08+00:00",
   "video": {
-    "id": "2SDyz5dcYSQ",
-    "title": "Mountain Weather Update 12/29, Meteorologist Chris Tomer",
-    "url": "https://www.youtube.com/watch?v=2SDyz5dcYSQ",
-    "published": "2026-12-29T15:17:27+00:00",
-    "thumbnail": "https://i.ytimg.com/vi/2SDyz5dcYSQ/hqdefault.jpg"
+    "id": "Wx-u7dKJUgs",
+    "title": "Mountain Weather Update 12/30, Meteorologist Chris Tomer",
+    "url": "https://www.youtube.com/watch?v=Wx-u7dKJUgs",
+    "published": "2026-12-30T16:08:21+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/Wx-u7dKJUgs/hqdefault.jpg"
   },
-  "description": "Whopper CA storm system starts PM 12/29 and runs through 1/1 with feet of Sierra snow accumulation, 80-100mph gusts, and flash flooding at lower elevations.  This storm system has a strong intensity atmospheric river contribution.  It benefits the Wasatch and Tetons with heavy snow accumulation on 12/30 and 12/31.",
+  "description": "Wind & snow continue through 1/1 across the Sierra as storm system(s) dig into SOCAL by 1/1.  Feet of additional accumulation.  Benefit to the Wasatch and Tetons between 12/30-1/1 with heavy snow accumulation.  Limited benefit for CO.",
   "transcript": {
     "status": "unavailable",
     "source": null,
     "chars": 0,
     "errors": [
-      "youtube-transcript-api: RequestBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=2SDyz5dcYSQ! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
-      "yt-dlp: RuntimeError: ERROR: [youtube] 2SDyz5dcYSQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp for how to manually pass cookies. Also see https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies for tips on effectively exporting YouTu"
+      "youtube-transcript-api: RequestBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=Wx-u7dKJUgs! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
+      "yt-dlp: RuntimeError: ERROR: [youtube] Wx-u7dKJUgs: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp for how to manually pass cookies. Also see https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies for tips on effectively exporting YouTu"
     ]
   },
   "summary": {
     "method": "extractive",
-    "headline": "Whopper CA storm system starts PM 12/29 and runs through 1/1 with feet of Sierra snow accumulation, 80-100mph gusts, and flash flooding at lower elevations.",
+    "headline": "Wind & snow continue through 1/1 across the Sierra as storm system(s) dig into SOCAL by 1/1.",
     "storms": [
       {
-        "when": "Dec 29",
-        "start": "2026-12-29",
-        "end": "2026-12-29",
-        "text": "Whopper CA storm system starts PM 12/29 and runs through 1/1 with feet of Sierra snow accumulation, 80-100mph gusts, and flash flooding at lower elevations.",
+        "when": "Jan 1",
+        "start": "2026-01-01",
+        "end": "2026-01-01",
+        "text": "Wind & snow continue through 1/1 across the Sierra as storm system(s) dig into SOCAL by 1/1.",
         "states": []
       },
       {
-        "when": "Dec 30",
+        "when": "Dec 30–Jan 1",
         "start": "2026-12-30",
-        "end": "2026-12-30",
-        "text": "It benefits the Wasatch and Tetons with heavy snow accumulation on 12/30 and 12/31.",
+        "end": "2026-01-01",
+        "text": "Benefit to the Wasatch and Tetons between 12/30-1/1 with heavy snow accumulation.",
         "states": []
       }
     ],
