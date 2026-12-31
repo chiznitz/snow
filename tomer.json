@@ -1,38 +1,38 @@
 {
-  "generated_at": "2026-12-30T18:18:24+00:00",
+  "generated_at": "2026-12-31T17:15:53+00:00",
   "video": {
-    "id": "Wx-u7dKJUgs",
-    "title": "Mountain Weather Update 12/30, Meteorologist Chris Tomer",
-    "url": "https://www.youtube.com/watch?v=Wx-u7dKJUgs",
-    "published": "2026-12-30T16:08:21+00:00",
-    "thumbnail": "https://i.ytimg.com/vi/Wx-u7dKJUgs/hqdefault.jpg"
+    "id": "q0OUtvlfRuM",
+    "title": "Mountain Weather Update 12/31, Meteorologist Chris Tomer",
+    "url": "https://www.youtube.com/watch?v=q0OUtvlfRuM",
+    "published": "2026-12-31T16:29:41+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/q0OUtvlfRuM/hqdefault.jpg"
   },
-  "description": "Wind & snow continue through 1/1 across the Sierra as storm system(s) dig into SOCAL by 1/1.  Feet of additional accumulation.  Benefit to the Wasatch and Tetons between 12/30-1/1 with heavy snow accumulation.  Limited benefit for CO.",
+  "description": "Whopper continues into 1/1 for CA with jet induced heavy snow for Tetons and Wasatch.  Eventually the storm system moves into the Southern Tier with heavy snow 1/1-1/3.  Atmospheric River contribution continues for quite some time.",
   "transcript": {
     "status": "unavailable",
     "source": null,
     "chars": 0,
     "errors": [
-      "youtube-transcript-api: RequestBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=Wx-u7dKJUgs! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
-      "yt-dlp: RuntimeError: ERROR: [youtube] Wx-u7dKJUgs: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp for how to manually pass cookies. Also see https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies for tips on effectively exporting YouTu"
+      "youtube-transcript-api: RequestBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=q0OUtvlfRuM! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
+      "yt-dlp: RuntimeError: ERROR: [youtube] q0OUtvlfRuM: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp for how to manually pass cookies. Also see https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies for tips on effectively exporting YouTu"
     ]
   },
   "summary": {
     "method": "extractive",
-    "headline": "Wind & snow continue through 1/1 across the Sierra as storm system(s) dig into SOCAL by 1/1.",
+    "headline": "Whopper continues into 1/1 for CA with jet induced heavy snow for Tetons and Wasatch.",
     "storms": [
       {
         "when": "Jan 1",
         "start": "2026-01-01",
         "end": "2026-01-01",
-        "text": "Wind & snow continue through 1/1 across the Sierra as storm system(s) dig into SOCAL by 1/1.",
+        "text": "Whopper continues into 1/1 for CA with jet induced heavy snow for Tetons and Wasatch.",
         "states": []
       },
       {
-        "when": "Dec 30–Jan 1",
-        "start": "2026-12-30",
-        "end": "2026-01-01",
-        "text": "Benefit to the Wasatch and Tetons between 12/30-1/1 with heavy snow accumulation.",
+        "when": "Jan 1–3",
+        "start": "2026-01-01",
+        "end": "2026-01-03",
+        "text": "Eventually the storm system moves into the Southern Tier with heavy snow 1/1-1/3.",
         "states": []
       }
     ],
