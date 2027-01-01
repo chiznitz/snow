@@ -1,39 +1,38 @@
 {
-  "generated_at": "2027-01-01T13:16:20+00:00",
+  "generated_at": "2027-01-01T16:16:53+00:00",
   "video": {
-    "id": "q0OUtvlfRuM",
-    "title": "Mountain Weather Update 12/31, Meteorologist Chris Tomer",
-    "url": "https://www.youtube.com/watch?v=q0OUtvlfRuM",
-    "published": "2026-12-31T16:29:41+00:00",
-    "thumbnail": "https://i.ytimg.com/vi/q0OUtvlfRuM/hqdefault.jpg"
+    "id": "OT4dEy7KrfA",
+    "title": "Mountain Weather Update 1/1, Meteorologist Chris Tomer",
+    "url": "https://www.youtube.com/watch?v=OT4dEy7KrfA",
+    "published": "2027-01-01T15:59:14+00:00",
+    "thumbnail": "https://i.ytimg.com/vi/OT4dEy7KrfA/hqdefault.jpg"
   },
-  "description": "Whopper continues into 1/1 for CA with jet induced heavy snow for Tetons and Wasatch.  Eventually the storm system moves into the Southern Tier with heavy snow 1/1-1/3.  Atmospheric River contribution continues for quite some time.",
+  "description": "SOCAL storm system continues 1/1 then exits and takes a southern tier track with heavy snow accumulation AZ/UT/WY/CO/NM through 1/3.  Then a new Moderate AR surge is coming for Central & Northern CA 1/5-1/7.",
   "transcript": {
     "status": "unavailable",
     "source": null,
     "chars": 0,
     "errors": [
-      "youtube-transcript-api: RequestBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=q0OUtvlfRuM! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
-      "yt-dlp: RuntimeError: ERROR: [youtube] q0OUtvlfRuM: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp for how to manually pass cookies. Also see https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies for tips on effectively exporting YouTu"
+      "youtube-transcript-api: RequestBlocked: Could not retrieve a transcript for the video https://www.youtube.com/watch?v=OT4dEy7KrfA! This is most likely caused by: YouTube is blocking requests from your IP. This usually is due to one of the following reasons: - You have done too many requests and your IP has been blocked by YouTube - You are doing requests from an IP belonging to a cloud provider (like AWS, Google Cloud Platform, Azure, e",
+      "yt-dlp: RuntimeError: ERROR: [youtube] OT4dEy7KrfA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp for how to manually pass cookies. Also see https://github.com/yt-dlp/yt-dlp/wiki/Extractors#exporting-youtube-cookies for tips on effectively exporting YouTu"
     ]
   },
   "summary": {
     "method": "extractive",
-    "headline": "Whopper continues into 1/1 for CA with jet induced heavy snow for Tetons and Wasatch.",
+    "headline": "SOCAL storm system continues 1/1 then exits and takes a southern tier track with heavy snow accumulation AZ/UT/WY/CO/NM through 1/3.",
     "storms": [
       {
         "when": "Jan 1",
-        "start": "2026-01-01",
-        "end": "2026-01-01",
-        "text": "Whopper continues into 1/1 for CA with jet induced heavy snow for Tetons and Wasatch.",
-        "states": []
-      },
-      {
-        "when": "Jan 1–3",
-        "start": "2026-01-01",
-        "end": "2026-01-03",
-        "text": "Eventually the storm system moves into the Southern Tier with heavy snow 1/1-1/3.",
-        "states": []
+        "start": "2027-01-01",
+        "end": "2027-01-01",
+        "text": "SOCAL storm system continues 1/1 then exits and takes a southern tier track with heavy snow accumulation AZ/UT/WY/CO/NM through 1/3.",
+        "states": [
+          "Arizona",
+          "Utah",
+          "Wyoming",
+          "Colorado",
+          "New Mexico"
+        ]
       }
     ],
     "amounts": [],
